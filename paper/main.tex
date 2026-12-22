@@ -1,52 +1,19 @@
-\documentclass[11pt]{article}
-\usepackage{cmap}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath,amsthm,mathtools}
-\usepackage{newtxtext,newtxmath}
-\usepackage[margin=1.15in]{geometry}
-\usepackage{booktabs,array}
-\usepackage{graphicx}
-\usepackage{caption}
-\usepackage{enumitem}
-\usepackage{microtype}
-\usepackage[authoryear,round,semicolon]{natbib}
-\usepackage[hidelinks,breaklinks=true]{hyperref}
-\captionsetup{font=small,labelfont=bf,labelsep=period}
-\captionsetup[table]{position=above}
-\setlength{\emergencystretch}{3em}
-\clubpenalty=9000 \widowpenalty=9000
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{corollary}{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-\newtheorem{assumption}{Assumption}
-\newtheorem{example}{Example}
-\theoremstyle{remark}
-\newtheorem{remark}{Remark}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Prob}{\mathbb{P}}
-\DeclareMathOperator{\tr}{tr}
-\DeclareMathOperator{\Var}{Var}
-\DeclareMathOperator{\Cov}{Cov}
-\DeclareMathOperator{\Corr}{Corr}
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage{twocolumn}
 \DeclareMathOperator{\osc}{osc}
 \DeclareMathOperator{\TV}{TV}
 \newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\hypersetup{pdftitle={When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction},pdfauthor={Tanish Singh}}
 
 \title{When Is Diversification Earned?\\ Identification and Selection-Valid Certification of Portfolio Risk Reduction}
-\author{Tanish Singh\\ \normalsize Iowa State University\\ \normalsize\texttt{tanish48@proton.me}}
+\author{Tanish Singh}
+\affiliation{Iowa State University\\[3pt]{\normalsize ORCID: \href{https://orcid.org/0009-0004-4755-6169}{0009-0004-4755-6169}\quad \href{mailto:tanish48@proton.me}{tanish48@proton.me}}}
 \date{Working paper, December 2026}
 
-\pdfsuppressptexinfo=-1 % keep local file paths out of the PDF
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent
 An optimizer returns a portfolio together with an estimate of how much risk it removes relative to a
 benchmark. This paper asks when that estimate may be reported as a fact. The claimed reduction is a linear
 functional of the covariance matrix, so the question can be answered one portfolio pair at a time, without
@@ -62,6 +29,10 @@ in absolute cost and is better by about 0.06 to 0.07 in the persistent and mixed
 rule is shared with the published intervals, its nominal 95\% interval covers only 80\% to 94\%, and it is
 the wrong tool when a false claim costs less than about twenty times a missed one. All evidence is simulated.
 \end{abstract}
+\begin{keywords}
+portfolio risk; diversification; identification; confidence sets; inference after selection; block bootstrap; simulation
+\end{keywords}
+\jel{C12; C58; G11}
 
 \section{Introduction}
 
@@ -289,7 +260,9 @@ the correlation is zero for $\ell\ge h$. For a long series the variance of the m
 $3h/(2h^2+1)$ times as many independent terms.
 \end{proposition}
 \begin{proof}
-For jointly Gaussian mean-zero vectors, $\Cov(X^\top BX,X'^\top BX')=2\tr(B\,\Cov(X,X')\,B\,\Cov(X',X))$. Here
+For jointly Gaussian mean-zero vectors,
+\[\Cov(X^\top BX,X'^\top BX')=2\tr\bigl(B\,\Cov(X,X')\,B\,\Cov(X',X)\bigr).\]
+Here
 $\Cov(X_s,X_{s+\ell})=(h-\ell)\Sigma$, which gives $2(h-\ell)^2\tr(B\Sigma B\Sigma)$, and division by the
 value at $\ell=0$ gives the correlation. The variance inflation is
 $1+2\sum_{\ell=1}^{h-1}(1-\ell/h)^2=(2h^2+1)/(3h)$.
@@ -349,12 +322,12 @@ heavy-tailed and mixed cells, but so do the published intervals. Its own contrib
 H-CLUB, which is significant only in the persistent and mixed cells. Robust H-CLUB is better on average when
 tails are heavy, though not significantly, and much worse when they are not.
 
-\begin{table}[t]\centering\small
+\begin{table*}[t]\centering\small
 \caption{Expected cost per decision ($\pi_0=0.5$, $\kappa=20$; lower is better) and paired differences,
 certificate minus alternative, with $t$ statistics. Two pools of simulated markets and ten splits per cell.}
 \label{tab:cost}
 \input{tables/cost}
-\end{table}
+\end{table*}
 
 \paragraph{Why it helps.} A two-by-two design separates persistence from tail weight
 (Table~\ref{tab:two}). Both raise the advantage over the naive rule, tail weight more, and together they
@@ -392,7 +365,7 @@ sign.
 not have a useful one.
 \end{itemize}
 
-\section*{Code and data}
+\section*{Reproducibility}
 Code, tests, saved results and the scripts that produce each table are at
 \url{https://github.com/tanish88f/portfolio-risk-certificates}.
 

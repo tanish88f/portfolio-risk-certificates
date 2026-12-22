@@ -6,10 +6,10 @@
 \newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
 \hypersetup{pdftitle={When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction},pdfauthor={Tanish Singh}}
 
-\title{When Is Diversification Earned?\\ Identification and Selection-Valid Certification of Portfolio Risk Reduction}
+\title{When Is Diversification Earned?\\ Identification and Selection-Valid Certification\\ of Portfolio Risk Reduction}
 \author{Tanish Singh}
 \affiliation{Iowa State University\\[3pt]{\normalsize ORCID: \href{https://orcid.org/0009-0004-4755-6169}{0009-0004-4755-6169}\quad \href{mailto:tanish48@proton.me}{tanish48@proton.me}}}
-\date{Working paper, December 2026}
+\date{Working paper, version 0.3, December 2026}
 
 \begin{document}
 \maketitle
@@ -17,17 +17,17 @@
 \begin{abstract}
 An optimizer returns a portfolio together with an estimate of how much risk it removes relative to a
 benchmark. This paper asks when that estimate may be reported as a fact. The claimed reduction is a linear
-functional of the covariance matrix, so the question can be answered one portfolio pair at a time, without
-estimating the whole matrix well. I collect the conditions in one place. The reduction is identified exactly
+functional of the covariance matrix, so it can be checked for one pair of portfolios at a time, without
+estimating the whole matrix well. The reduction is identified exactly
 when its query matrix is orthogonal to the span of the covariance differences the data cannot distinguish.
-If the data come from one holding contract and the decision from another, no sample size removes the error,
-and I give the two-term gap for covariances estimated only inside a market regime. A lower-bound rule is the
-most permissive rule that is sound for a given confidence set, and it stays sound after optimization only if
+If the data come from inside a market regime and the position is held through its end, no sample size removes the error,
+and I give its two terms. A lower-bound rule is the
+most permissive rule that is sound for a given confidence set, and it stays sound after optimization if
 the set covers uniformly. Simulations show what goes wrong otherwise: choosing the lowest-variance asset out
 of 40 and attaching an ordinary 95\% interval gives coverage of about 7\%. A paired certificate with an adaptive
-block length is compared with re-implementations of two published intervals. It is never significantly worse
-in absolute cost and is better by about 0.06 to 0.07 in the persistent and mixed cells, but most of its advantage over a naive
-rule is shared with the published intervals, its nominal 95\% interval covers only 80\% to 94\%, and it is
+block length is compared with re-implementations of two published intervals. It costs less than the first of them by about 0.06 to 0.07
+when returns are persistent or mixed, and is not significantly worse than either anywhere. Most of its advantage over a naive
+rule is shared with them, its nominal 95\% interval covers only 80\% to 94\%, and at even odds it is
 the wrong tool when a false claim costs less than about twenty times a missed one. All evidence is simulated.
 \end{abstract}
 \begin{keywords}
@@ -42,29 +42,40 @@ computed from the same returns that chose the portfolio, for a horizon that may 
 and often inside a market regime that may end before the position does. Each of these can make the statement
 false, and collecting more data of the same kind repairs only some of them.
 
-Interval estimates for portfolio risk are not new. \citet{fan2015risks} give high-confidence bounds for the
+This paper sets out what must hold for such a claim to be true, and tests a rule for accepting it.
+
+\paragraph{What is proved.}
+The claim is one linear functional of the covariance matrix, and Theorem~\ref{thm:annih} says which functionals the data can
+determine. Theorem~\ref{thm:stay} decomposes the error made when a covariance estimated within a regime is used
+for a position that is held through the regime's end. The error has two terms, and
+its sign is not fixed. Theorems~\ref{thm:front} and~\ref{thm:uniform} say which acceptance rule is the most permissive sound one, and when it survives an
+optimizer. The proofs are short and mostly standard. The value is in having the conditions stated for one decision.
+
+\paragraph{What the simulations show.}
+Fig.~\ref{fig:summary} gives the main results. Selection on the same data destroys an ordinary interval. A certificate based on
+a separate sample beats a naive rule clearly when returns are persistent or heavy-tailed. Most of that gain is shared with
+intervals published ten years ago. And the certificate is not free: when false claims are cheap, the naive rule is the better one (Fig.~\ref{fig:boundary}).
+
+\paragraph{Related work.}
+\citet{fan2015risks} give high-confidence bounds for the
 variance of large portfolios, and \citet{fan2016robust} extend them to heavy tails and dependence, with a
 data-splitting result for random weights. Robust optimization over confidence regions goes back at least to
 \citet{goldfarb2003robust}. Inference after picking a winner is treated by \citet{andrews2024inference}, and
 high-confidence policy improvement by \citet{thomas2015high}. This paper does not propose a new principle to
-compete with these. It does three things.
-
-\begin{enumerate}[nosep]
-\item It states, for the specific claim ``portfolio $w$ has less variance than $v$'', what must be true for
-the claim to be identified, for a rule based on it to be sound, and for soundness to survive optimization
-(Sections~\ref{sec:setup}--\ref{sec:auth}). The proofs are short and mostly standard. The value is in having
-the conditions typed to one decision.
-\item It gives an exact decomposition of the error made when a covariance estimated within a regime is used
-for a position that is held through the regime's end (Section~\ref{sec:regime}). The error has two terms, and
-its sign is not fixed.
-\item It measures a paired certificate against a naive rule and against re-implementations of the two
-published intervals, under a declared loss, and reports where the certificate should not be used
-(Sections~\ref{sec:cert}--\ref{sec:results}).
-\end{enumerate}
+compete with these.
 
 Several stronger claims were made in earlier drafts of this project and then refuted by its own tests. The
-repository keeps the record of each one; Section~\ref{sec:limits} lists those a reader is most likely to
+repository keeps the record of each one. Section~\ref{sec:limits} lists those a reader is most likely to
 assume.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/summary.pdf}
+\caption{The main results, all simulated. (a) Coverage of nominal 95\% intervals. Above the line: a fixed portfolio pair at $n=400$ (300 replications), with a kernel
+standard error and with the block bootstrap. Below: the variance of one asset at $n=80$, for an asset fixed in advance and for the one with the lowest
+sample variance (20{,}000 replications). (b, c) Expected cost of the certificate minus that of each alternative, with 95\% intervals, for a prior of one half and a false claim
+that costs 20 missed gains. Left of zero the certificate is cheaper.}
+\label{fig:summary}
+\end{figure*}
 
 \section{The claim is a linear functional of the covariance matrix}\label{sec:setup}
 
@@ -306,16 +317,12 @@ variance and attach the ordinary 95\% interval computed from the same data. It c
 20{,}000 replications. For an asset fixed in advance the same interval covers in 91.7\%, so the loss comes
 from the selection.
 
-\paragraph{Coverage without selection.} Table~\ref{tab:cov} gives the coverage of the paired interval for a
-fixed query at $n=400$. The bootstrap version improves on a kernel standard error for autoregressive and
-heavy-tailed data. No version reaches 90\% in every cell. For Student-$t$ data with three degrees of freedom
+\paragraph{Coverage without selection.} Fig.~\ref{fig:summary}(a) also gives the coverage of the paired interval for a
+fixed query at $n=400$. The bootstrap covers 93.7\% for independent Gaussian data, 89.0\% for autoregressive data with $\phi=0.90$, 86.0\% for Student-$t$ data with
+three degrees of freedom and 79.7\% for GARCH. A kernel standard error gives 93.7\%, 76.0\%, 82.3\% and 79.0\%.
+For the Student-$t$ case
 the score has infinite variance, so no interval based on a central limit theorem is valid there at any block
 length.
-
-\begin{table}[t]\centering\small
-\caption{Coverage of nominal 95\% intervals for a fixed paired query. $n=400$, 300 replications.}\label{tab:cov}
-\input{tables/coverage}
-\end{table}
 
 \paragraph{Decisions.} Table~\ref{tab:cost} gives expected cost at $\pi_0=0.5$ and $\kappa=20$. Every rule sees
 the same data, and differences are paired. The certificate beats the naive rule clearly in the persistent,
@@ -323,12 +330,12 @@ heavy-tailed and mixed cells, but so do the published intervals. Its own contrib
 H-CLUB, which is significant only in the persistent and mixed cells. Robust H-CLUB is better on average when
 tails are heavy, though not significantly, and much worse when they are not.
 
-\begin{table*}[t]\centering\small
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2.2pt}
 \caption{Expected cost per decision ($\pi_0=0.5$, $\kappa=20$; lower is better) and paired differences,
-certificate minus alternative, with $t$ statistics. Two pools of simulated markets and ten splits per cell.}
+certificate minus alternative, with $t$ statistics. Two pools of simulated markets and ten splits per row. ``Robust'' is Robust H-CLUB.}
 \label{tab:cost}
 \input{tables/cost}
-\end{table*}
+\end{table}
 
 \paragraph{Why it helps.} A two-by-two design separates persistence from tail weight
 (Table~\ref{tab:two}). Both raise the advantage over the naive rule, tail weight more, and together they
@@ -341,7 +348,7 @@ GARCH causes for a single variance does not carry over to the comparison of two.
 \input{tables/two_by_two}
 \end{table}
 
-\paragraph{When not to use it.} The gain depends on the declared loss. In the calibration experiment the
+\paragraph{When not to use it.} The gain depends on the declared loss (Fig.~\ref{fig:boundary}). In the calibration experiment the
 naive rule is better for $\kappa\le5$ at every prior up to 0.7, by as much as 41\%, and the certificate is ahead only from about $\kappa=20$
 at even odds, by 2.3\% at most in that pool. Measured in variance alone, accepting a worthless candidate costs
 about 4\% of what rejecting a good one costs, because the accepted portfolio is nearly as good as the
@@ -349,12 +356,19 @@ benchmark. A large $\kappa$ therefore has to come from the institution: a mandat
 the claim, or a regulatory consequence. Without one, the point estimate and a disclosed threshold are the
 better rule.
 
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/boundary.pdf}
+\caption{Where the certificate pays. Expected cost saved relative to the naive rule in the calibration experiment, by the cost of a false claim and by the
+share of candidates that bring no gain.}
+\label{fig:boundary}
+\end{figure}
+
 \section{Limits, and claims this paper does not make}\label{sec:limits}
 
 \begin{itemize}[nosep]
 \item There is no market evidence here. An empirical protocol exists in the repository in draft and has not
 been run.
-\item The certificate has no finite-sample guarantee under dependence, and Table~\ref{tab:cov} shows it
+\item The certificate has no finite-sample guarantee under dependence, and Fig.~\ref{fig:summary}(a) shows that it
 under-covers. Theorem~\ref{thm:uniform} applies to sets that cover, and the bootstrap bound is only an
 approximation to one.
 \item The interval idea is not new, and most of the gain over a naive rule belongs to it.
@@ -366,9 +380,10 @@ sign.
 not have a useful one.
 \end{itemize}
 
-\section*{Reproducibility}
-Code, tests, saved results and the scripts that produce each table are at
-\url{https://github.com/tanish88f/portfolio-risk-certificates}.
+\section*{Data and code}
+Code, tests, saved results and the scripts that produce each table and figure are at
+\href{https://github.com/tanish88f/portfolio-risk-certificates}{github.com/tanish88f/portfolio-risk-certificates} and archived at
+\href{https://doi.org/10.6084/m9.figshare.35468977}{doi.org/10.6084/m9.figshare.35468977}.
 
 \section*{Use of AI tools}
 The author used AI tools under their direction in conducting the research and preparing this manuscript. The author

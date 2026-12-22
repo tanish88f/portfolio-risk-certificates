@@ -4,7 +4,10 @@ An optimizer hands back a portfolio and says it has less variance than the bench
 out when that statement can be trusted, gives a test for it, and measures the test against a naive rule and
 two published methods. All evidence is simulated, so the truth is known in every experiment.
 
-![Paired difference in expected cost, certificate minus each alternative, for five kinds of simulated data. Against the naive rule the certificate is far cheaper under persistence, heavy tails and mixed data. Against H-CLUB the differences are much smaller.](figures/summary.png)
+![Three panels. a: a nominal 95% interval covers 80% to 94% of the time for a fixed portfolio pair, and 6.7% for the asset picked because it had the lowest variance. b: the certificate is far cheaper than the naive rule under persistence, heavy tails and mixed data. c: against two published intervals the differences are much smaller.](figures/summary.png)
+
+**a:** how often a 95% interval is right. **b, c:** expected cost of the certificate minus that of each
+alternative, with 95% intervals. Left of zero the certificate is cheaper.
 
 **The certificate beats the naive rule when returns are persistent or heavy-tailed. Most of that gain is
 shared with H-CLUB, a method published in 2015.** Its own advantage is about 0.06 to 0.07 in cost, in two of
@@ -60,18 +63,18 @@ python -m pytest                              # about 15 seconds
 python examples/certify.py                    # certify one portfolio pair
 python scripts/verify_foundations_reconstruction.py
 python scripts/turn8_comparator_benchmark.py  # the main comparison, about 7 minutes
-python scripts/make_tables.py                 # rebuilds the paper's tables and the figure from results/
+python scripts/make_tables.py                 # rebuilds the paper's tables and figures from results/
 ```
 
 ## Where the numbers come from
 
 | Script | Output | In the paper |
 |---|---|---|
-| `scripts/turn5_engine_benchmark.py` | `results/turn5.txt` | Table 1, coverage |
-| `scripts/turn8_comparator_benchmark.py` | `results/turn8.txt` | Table 2, the comparison |
-| `scripts/turn7_sweep_and_decompose.py` | `results/turn7.txt` | Table 3, persistence and tails |
-| `scripts/loss_function_settlement.py` | `results/loss.txt` | when not to use it |
-| `scripts/optimizers_curse.py` | `results/optimizers_curse.txt` | selection |
+| `scripts/turn5_engine_benchmark.py` | `results/turn5.txt` | Fig. 1(a), coverage |
+| `scripts/turn8_comparator_benchmark.py` | `results/turn8.txt` | Fig. 1(b, c) and Table 1, the comparison |
+| `scripts/turn7_sweep_and_decompose.py` | `results/turn7.txt` | Table 2, persistence and tails |
+| `scripts/loss_function_settlement.py` | `results/loss.txt` | Fig. 2, when not to use it |
+| `scripts/optimizers_curse.py` | `results/optimizers_curse.txt` | Fig. 1(a), selection |
 
 The scripts are named after the rounds of the project. Several earlier conclusions were wrong and were
 replaced; [docs/CLAIM_REGISTER.md](docs/CLAIM_REGISTER.md) lists every claim with its current status, and the

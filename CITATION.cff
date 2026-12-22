@@ -19,3 +19,15 @@ keywords:
 abstract: >-
   Code, simulation studies and paper on when an optimizer's claimed risk reduction is identified and
   can be certified. All evidence is simulated.
+doi: "10.6084/m9.figshare.35468977"
+preferred-citation:
+  type: article
+  status: preprint
+  title: "When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction"
+  authors:
+    - given-names: "Tanish"
+      family-names: "Singh"
+      orcid: "https://orcid.org/0009-0004-4755-6169"
+  year: 2026
+  journal: "Figshare preprint"
+  doi: "10.6084/m9.figshare.35468968"

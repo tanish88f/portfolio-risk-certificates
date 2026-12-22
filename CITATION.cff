@@ -19,7 +19,7 @@ keywords:
 abstract: >-
   Code, simulation studies and paper on when an optimizer's claimed risk reduction is identified and
   can be certified. All evidence is simulated.
-doi: "10.6084/m9.figshare.35468977"
+# reserved, not active yet: doi: "10.6084/m9.figshare.35468977"
 preferred-citation:
   type: article
   status: preprint
@@ -29,5 +29,5 @@ preferred-citation:
       family-names: "Singh"
       orcid: "https://orcid.org/0009-0004-4755-6169"
   year: 2026
-  journal: "Figshare preprint"
-  doi: "10.6084/m9.figshare.35468968"
+  url: "https://github.com/tanish88f/portfolio-risk-certificates"
+  # reserved, not active yet: doi: "10.6084/m9.figshare.35468968"

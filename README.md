@@ -104,9 +104,10 @@ examples/   small runnable examples
 ```
 
 To cite the paper: Singh, T. (2026). *When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction*. Preprint.
-[doi.org/10.6084/m9.figshare.35468968](https://doi.org/10.6084/m9.figshare.35468968)
+https://github.com/tanish88f/portfolio-risk-certificates
 
-To cite this release of the code: [doi.org/10.6084/m9.figshare.35468977](https://doi.org/10.6084/m9.figshare.35468977). See also
+DOIs are reserved for the paper (10.6084/m9.figshare.35468968) and the code (10.6084/m9.figshare.35468977). They are not active yet,
+so please cite this repository for now. See also
 [CITATION.cff](CITATION.cff).
 
 ---

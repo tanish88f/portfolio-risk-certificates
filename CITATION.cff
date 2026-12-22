@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper and the software release."
+title: "When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction"
+type: software
+version: "0.2.0"
+authors:
+  - given-names: "Tanish"
+    family-names: "Singh"
+    affiliation: "Iowa State University"
+    orcid: "https://orcid.org/0009-0004-4755-6169"
+license: MIT
+repository-code: "https://github.com/tanish88f/portfolio-risk-certificates"
+keywords:
+  - portfolio risk
+  - covariance estimation
+  - inference after selection
+  - block bootstrap
+  - identification
+abstract: >-
+  Code, simulation studies and paper on when an optimizer's claimed risk reduction is identified and
+  can be certified. All evidence is simulated.

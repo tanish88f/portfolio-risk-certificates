@@ -1,0 +1,140 @@
+{
+  "status": "draft_requires_external_preregistration_untouched_data_and_hash_freeze",
+  "version": "0.2",
+  "concept": "decision_contract_quadratic_support_law",
+  "decision_contract": {
+    "information_embargo_trading_days": 1,
+    "payoff_type": "compounded_buy_and_hold",
+    "transition_trigger_return_is_included": true,
+    "primary_horizon_trading_days": 21,
+    "secondary_horizons_trading_days": [5, 63],
+    "primary_risky_budget": 1.0,
+    "cash_stand_down_allowed": false,
+    "fallback_order": ["nls_global_fully_invested", "equal_weight_fully_invested"]
+  },
+  "primary_panel": {
+    "ambient_dimension": 100,
+    "lookback_trading_days": 2520,
+    "development": ["1990-01-02", "2004-12-31"],
+    "validation": ["2005-01-03", "2014-12-31"],
+    "locked_test": ["2015-01-02", "2025-12-31"]
+  },
+  "state_clock": {
+    "volatility_window_trading_days": 21,
+    "threshold_history_trading_days": 2520,
+    "minimum_threshold_history_trading_days": 1260,
+    "stress_entry_percentile": 0.8,
+    "stress_exit_percentile": 0.6,
+    "age_bins_days": [[1, 5], [6, 10], [11, 21], [22, 42], [43, 84], [85, null]],
+    "labels_are_causal_saved_once_and_immutable": true
+  },
+  "folds": {
+    "calendar_superblock_trading_days": 252,
+    "fit_to_certificate_hash_ratio": "2:1",
+    "purge_trading_days": 63,
+    "live_partial_block": "fit_only",
+    "overlapping_contracts_across_folds": "forbidden"
+  },
+  "information_supply": {
+    "alpha": 0.5,
+    "operator": "svec_covariance_score_generalized_eigenvalue",
+    "frobenius_average_role": "ablation_only",
+    "episode_balanced_decision_rows": true,
+    "all_start_and_stay_counts_both_bind": true
+  },
+  "spectral_diagnostic": {
+    "mp_noise": "positive_spectrum_mp_median_corrected",
+    "shift_parallel_draws": 1000,
+    "shift_parallel_familywise_alpha": 0.05,
+    "raw_pipeline_stability_draws": 500,
+    "raw_calendar_block_length_rule": "max(2*h,63)",
+    "stability_metric": "maximum_principal_angle",
+    "stability_quantile": 0.9,
+    "stability_max_angle_degrees": 20,
+    "stay_decision_max_angle_degrees": 30,
+    "missing_null_calibration_rank": 0
+  },
+  "query_geometry": {
+    "quadratic_unsupported_limit": 0.19,
+    "equivalent_asset_exposure_limit": 0.1,
+    "query_fraction_formula": "psi=2*phi-phi^2",
+    "scalar_deleveraging_is_a_repair": false
+  },
+  "direct_certificate": {
+    "nominal_coverage": 0.95,
+    "references": ["hclub", "robust_hclub"],
+    "transported_radius": "abs(fit_query-certificate_query)+max(hclub,robust_hclub)",
+    "maximum_relative_radius": 0.5,
+    "same_sample_pointwise_optimizer_certificate_allowed": false,
+    "honest_episode_split_primary": true
+  },
+  "construction": {
+    "base_estimator": "analytical_nonlinear_shrinkage_decision_fit_fold",
+    "long_only": true,
+    "fully_invested_risky_sleeve": true,
+    "solver": "slsqp_multistart_verified_local_candidate",
+    "solver_tolerance": 1e-9,
+    "solver_max_iterations": 2000,
+    "feasibility_tolerance": 1e-8,
+    "random_starts": 16,
+    "one_way_cost_basis_points": 10,
+    "risk_aversion": 5.0
+  },
+  "mandatory_certificate_baselines": [
+    "hclub",
+    "robust_hclub",
+    "gross_exposure_bound",
+    "raw_pipeline_query_bootstrap"
+  ],
+  "mandatory_construction_baselines": [
+    "nls_state",
+    "nls_global",
+    "rmt_state",
+    "rmt_global",
+    "hrp",
+    "inverse_volatility_fully_invested",
+    "equal_weight",
+    "zhao_bounded_noise",
+    "zhao_signal_only",
+    "regime_aware_risk_parity",
+    "hclub_gate_nls",
+    "robust_hclub_gate_nls"
+  ],
+  "co_primary_ablations": [
+    "no_run",
+    "no_psi",
+    "no_certificate",
+    "no_trigger",
+    "average_ess"
+  ],
+  "simulation": {
+    "replicates_per_cell": 1000,
+    "common_random_numbers": true,
+    "report_wilson_intervals": true,
+    "required_families": [
+      "iid_identity",
+      "persistent_identity",
+      "garch_identity",
+      "one_persistent_direction",
+      "bbp_spikes",
+      "semi_markov_duration",
+      "transition_trigger",
+      "dense_full_rank",
+      "representation_attacks"
+    ]
+  },
+  "endpoints": {
+    "fixed_query_only": ["qlike", "calibration_intercept", "calibration_slope", "coverage", "interval_width"],
+    "construction": ["intent_to_treat_variance_gain", "net_certainty_equivalent"],
+    "operational": ["active_rate", "fallback_rate", "repair_rate", "incremental_turnover"],
+    "cross_allocation_qlike_forbidden": true
+  },
+  "inference": {
+    "outcome_bootstrap_draws": 10000,
+    "calendar_block_approximately_year": true,
+    "familywise_method": "romano_wolf_stepdown",
+    "familywise_one_sided_alpha": 0.05,
+    "intent_to_treat_primary": true,
+    "active_only_primary": false
+  }
+}

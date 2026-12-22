@@ -1,0 +1,405 @@
+\documentclass[11pt]{article}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[authoryear,round,semicolon]{natbib}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{position=above}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=9000 \widowpenalty=9000
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Corr}{Corr}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+
+\title{When Is Diversification Earned?\\ Identification and Selection-Valid Certification of Portfolio Risk Reduction}
+\author{Tanish Singh\\ \normalsize Iowa State University\\ \normalsize\texttt{tanish48@proton.me}}
+\date{Working paper, December 2026}
+
+\pdfsuppressptexinfo=-1 % keep local file paths out of the PDF
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+An optimizer returns a portfolio together with an estimate of how much risk it removes relative to a
+benchmark. This paper asks when that estimate may be reported as a fact. The claimed reduction is a linear
+functional of the covariance matrix, so the question can be answered one portfolio pair at a time, without
+estimating the whole matrix well. I collect the conditions in one place. The reduction is identified exactly
+when its query matrix is orthogonal to the span of the covariance differences the data cannot distinguish.
+If the data come from one holding contract and the decision from another, no sample size removes the error,
+and I give the two-term gap for covariances estimated only inside a market regime. A lower-bound rule is the
+most permissive rule that is sound for a given confidence set, and it stays sound after optimization only if
+the set covers uniformly. Simulations show what goes wrong otherwise: choosing the lowest-variance asset out
+of 40 and attaching an ordinary 95\% interval gives coverage of about 7\%. A paired certificate with an adaptive
+block length is compared with re-implementations of two published intervals. It is never significantly worse
+in absolute cost and is better by about 0.06 to 0.07 in the persistent and mixed cells, but most of its advantage over a naive
+rule is shared with the published intervals, its nominal 95\% interval covers only 80\% to 94\%, and it is
+the wrong tool when a false claim costs less than about twenty times a missed one. All evidence is simulated.
+\end{abstract}
+
+\section{Introduction}
+
+A risk report says that an optimized portfolio has 12\% less variance than its benchmark. The number was
+computed from the same returns that chose the portfolio, for a horizon that may not match the holding period,
+and often inside a market regime that may end before the position does. Each of these can make the statement
+false, and collecting more data of the same kind repairs only some of them.
+
+Interval estimates for portfolio risk are not new. \citet{fan2015risks} give high-confidence bounds for the
+variance of large portfolios, and \citet{fan2016robust} extend them to heavy tails and dependence, with a
+data-splitting result for random weights. Robust optimization over confidence regions goes back at least to
+\citet{goldfarb2003robust}. Inference after picking a winner is treated by \citet{andrews2024inference}, and
+high-confidence policy improvement by \citet{thomas2015high}. This paper does not propose a new principle to
+compete with these. It does three things.
+
+\begin{enumerate}[nosep]
+\item It states, for the specific claim ``portfolio $w$ has less variance than $v$'', what must be true for
+the claim to be identified, for a rule based on it to be sound, and for soundness to survive optimization
+(Sections~\ref{sec:setup}--\ref{sec:auth}). The proofs are short and mostly standard. The value is in having
+the conditions typed to one decision.
+\item It gives an exact decomposition of the error made when a covariance estimated within a regime is used
+for a position that is held through the regime's end (Section~\ref{sec:regime}). The error has two terms, and
+its sign is not fixed.
+\item It measures a paired certificate against a naive rule and against re-implementations of the two
+published intervals, under a declared loss, and reports where the certificate should not be used
+(Sections~\ref{sec:cert}--\ref{sec:results}).
+\end{enumerate}
+
+Several stronger claims were made in earlier drafts of this project and then refuted by its own tests. The
+repository keeps the record of each one; Section~\ref{sec:limits} lists those a reader is most likely to
+assume.
+
+\section{The claim is a linear functional of the covariance matrix}\label{sec:setup}
+
+Let $Y\in\R^p$ be the vector of asset payoffs over the holding period, with finite second moments and
+covariance $\Sigma$. A portfolio $w$ earns $w^\top Y$. Its risk reduction relative to a benchmark $v$ is
+\begin{equation}\label{eq:gain}
+G_\Sigma(w;v)=v^\top\Sigma v-w^\top\Sigma w=\ip{B}{\Sigma},\qquad B=vv^\top-ww^\top,
+\end{equation}
+where $\ip{A}{C}=\tr(A^\top C)$. The matrix $B$ is the \emph{query}. It has rank at most two whatever the
+number of assets. In coordinates that weight off-diagonal entries by $\sqrt2$ (the map svec), the same
+quantity is an ordinary inner product of vectors.
+
+Two consequences matter. First, a fixed query can be estimated well when the full matrix cannot. If
+$\Sigma=I_p$ and $w=\mathbf 1/p$, the variance of the equally weighted portfolio is estimated from the scalar
+series $(w^\top Y_i)^2$ with relative standard error of order $\sqrt{2/n}$, whatever $p$ is. Second,
+\eqref{eq:gain} should be estimated as one paired quantity, because errors common to both legs cancel.
+
+The functional form \eqref{eq:gain} is itself an assumption about the strategy.
+
+\begin{theorem}[Boundary of the quadratic form]\label{thm:quad}
+If every candidate's payoff is $w^\top Y$ for one common $Y$ with finite second moments, then
+$R(w)=\Var(w^\top Y)$ satisfies $R(cw)=c^2R(w)$ and $R(w+u)+R(w-u)=2R(w)+2R(u)$. If a family of policies
+violates either identity, no covariance matrix represents its risk.
+\end{theorem}
+\begin{proof}
+$R(w)=w^\top\Sigma w$ by bilinearity of covariance, and every quadratic form satisfies both identities. The
+second statement is the contrapositive.
+\end{proof}
+
+A stop that depends on the position size breaks it. Let $X\sim N(0,1)$ and
+$Z(w)=wX\,\mathbf 1\{|wX|\le 1\}$. Then $R(w)=w^2\Var(X\mathbf 1\{|X|\le 1/|w|\})$, which is not
+two-homogeneous. No covariance estimate can certify the risk of that policy unless the stopped payoff itself
+is treated as the asset.
+
+\section{What the data can identify}\label{sec:ident}
+
+Let $\mathcal I$ be the set of covariance matrices consistent with the law of everything observed. Write
+$\mathcal N=\operatorname{span}\{\Sigma_1-\Sigma_0:\Sigma_0,\Sigma_1\in\mathcal I\}$ and
+$\osc(H)=\sup_{\Sigma_0,\Sigma_1\in\mathcal I}|\ip{H}{\Sigma_1-\Sigma_0}|$.
+
+\begin{theorem}[Identified queries]\label{thm:annih}
+The query $\ip{H}{\Sigma}$ takes one value on $\mathcal I$ if and only if $H\in\mathcal N^\perp$. If its range
+on $\mathcal I$ is bounded, the smallest worst-case absolute error of any single reported number is
+$\tfrac12\osc(H)$, attained by the midpoint of the range.
+\end{theorem}
+\begin{proof}
+The query is constant on $\mathcal I$ exactly when $\ip{H}{\Sigma_1-\Sigma_0}=0$ for every pair, which is
+orthogonality to the span. For a range with infimum $a$ and supremum $b$, a report $z$ has worst-case error
+$\max(|z-a|,|z-b|)\ge(b-a)/2$, with equality at the midpoint.
+\end{proof}
+
+So the support of the data is a set of \emph{queries}, not a set of asset directions or a number of
+principal components. The usual practice of asking whether a portfolio lies in the span of the stable
+components corresponds to a very pessimistic $\mathcal I$.
+
+\begin{corollary}[Only one block is known]\label{cor:block}
+Let $P$ be an orthogonal projector, $Q=I-P$, and suppose the data determine $P\Sigma P=S$ and nothing else,
+so $\mathcal I=\{\Sigma\succeq0:P\Sigma P=S\}$. If $Qw=0$, the variance $w^\top\Sigma w$ is identified. If
+$Qw\neq0$, its supremum over $\mathcal I$ is $+\infty$. The squared Frobenius share of $ww^\top$ outside the
+known block is
+\begin{equation}\label{eq:psi}
+\psi=1-\frac{\|Pww^\top P\|_F^2}{\|ww^\top\|_F^2}=2\phi-\phi^2,\qquad \phi=\frac{\|Qw\|^2}{\|w\|^2}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+If $Qw=0$ then $w^\top\Sigma w=w^\top Sw$. Otherwise put $q=Qw/\|Qw\|$ and $\Sigma_\lambda=S+\lambda qq^\top$,
+which is positive semidefinite, has the same $P$-block, and has $w^\top\Sigma_\lambda w=w^\top
+Sw+\lambda\|Qw\|^2$. For \eqref{eq:psi}, $\|ww^\top\|_F=\|w\|^2$ and $\|Pww^\top P\|_F=\|Pw\|^2=(1-\phi)\|w\|^2$.
+\end{proof}
+
+The share $\psi$ is a geometric quantity, not a share of risk. Any restriction on the unknown block, such as a
+factor model or a direct look at the portfolio's own return series, shrinks $\mathcal I$, and the infinite
+bound disappears. The portfolio in the $\Sigma=I_p$ example above can have $\phi$ close to one for a given
+low-rank projector while its variance is easy to estimate. A low $\phi$ is no guarantee either: a direction
+may be known exactly while its variance is not.
+
+\begin{theorem}[Estimating one target from another experiment]\label{thm:twopoint}
+Let two models produce observation laws $Q_0,Q_1$ and target values $\theta_0,\theta_1$ with
+$\Delta=|\theta_1-\theta_0|$. For every estimator $T$,
+\[
+\max_{i\in\{0,1\}}\E_i|T-\theta_i|\ \ge\ \frac{\Delta}{2}\bigl(1-\TV(Q_0,Q_1)\bigr).
+\]
+If $Q_0=Q_1$, any interval that covers $\theta_i$ with probability at least $1-\alpha$ under each model has
+length at least $\Delta$ with probability at least $1-2\alpha$.
+\end{theorem}
+\begin{proof}
+With densities $q_0,q_1$, $\E_0|T-\theta_0|+\E_1|T-\theta_1|\ge\int\min(q_0,q_1)(|T-\theta_0|+|T-\theta_1|)
+\ge\Delta(1-\TV(Q_0,Q_1))$, and the larger expectation is at least half the sum. If $Q_0=Q_1$, the interval
+contains both values with probability at least $1-2\alpha$ by the union bound, and is then at least $\Delta$
+long.
+\end{proof}
+
+This is the standard two-point argument. The next section applies it to a common practice.
+
+\section{Covariances estimated inside a regime}\label{sec:regime}
+
+Suppose a risk system estimates covariance from windows that lie wholly inside a regime $c$, and uses it for
+a position entered in $c$ and held for $h$ periods, whether or not the regime ends.
+
+\begin{assumption}\label{ass:regime}
+The regime path is independent of returns. Given the path, returns are independent across periods with mean
+zero. On a day inside a run of $c$ the covariance is $\Sigma_c$; on the first day after a run ends it is
+$\Sigma_c+\gamma uu^\top$ with $\|u\|=1$ and $\gamma\ge0$; on any other day outside $c$ it is $\Sigma_{c'}$.
+\end{assumption}
+
+Let $\nu_h$ and $\mu_h$ be the expected numbers of transition days and of later out-of-regime days in the
+holding window, given what is known at entry.
+
+\begin{theorem}[Within-regime and decision covariance]\label{thm:stay}
+Under Assumption~\ref{ass:regime} the variance of the position over $h$ periods is
+\begin{equation}\label{eq:stay}
+q^{\mathrm{dec}}(w)=h\,w^\top\Sigma_cw+\nu_h\,\gamma\,(u^\top w)^2+\mu_h\,w^\top(\Sigma_{c'}-\Sigma_c)w .
+\end{equation}
+The within-regime target is the first term alone. For every estimator $T$ computed only from within-regime
+windows, at every sample size,
+\[
+\max_{\gamma\in\{0,\Gamma\}}\E_\gamma|T-q^{\mathrm{dec}}_\gamma(w)|\ \ge\ \tfrac12\,\nu_h\,\Gamma\,(u^\top w)^2 .
+\]
+\end{theorem}
+\begin{proof}
+Condition on the regime path. The $h$ returns are independent with mean zero, so variances add over the three
+kinds of day, and the conditional means contribute nothing to the law of total variance. Taking expectations
+of the day counts, which sum to $h$, gives \eqref{eq:stay}. Within-regime windows contain no transition day,
+and the regime path does not depend on $\gamma$, so the law of the within-regime sample is the same for
+$\gamma=0$ and $\gamma=\Gamma$. The two targets differ by $\nu_h\Gamma(u^\top w)^2$, and
+Theorem~\ref{thm:twopoint} applies with $\TV=0$.
+\end{proof}
+
+The second term of \eqref{eq:stay} is nonnegative. The third has no fixed sign. A crisis regime is usually
+followed by a calmer one, so $w^\top(\Sigma_{c'}-\Sigma_c)w<0$ and the within-regime number can
+\emph{overstate} the risk of the position until the transition shock dominates. With $p=4$, $h=21$,
+$\Sigma_c=I$ and $\Sigma_{c'}=I/4$, the crossover in simulation lies between $\gamma=12$ and $\gamma=25$.
+
+The lower bound is narrow in scope. It binds only estimators that never look at transition days. A
+Markov-switching model fitted to the whole series, or any procedure that integrates over exits, is outside
+it. That conditioning on a state-dependent subsample changes the estimand is well known for correlations
+\citep{boyer1999pitfalls,forbes2002no}. The decomposition is the contribution here, not the observation.
+
+\section{Rules that are sound, and rules that stay sound}\label{sec:auth}
+
+Let $\mathcal C$ be a confidence set for $\Sigma$, and $g\ge0$ a materiality threshold that covers trading
+costs. Call diversification \emph{earned} when
+\begin{equation}\label{eq:rule}
+L(w,v)=\inf_{\Sigma\in\mathcal C}\ip{vv^\top-ww^\top}{\Sigma}>g .
+\end{equation}
+
+\begin{theorem}[The rule is as permissive as soundness allows]\label{thm:front}
+For nonempty compact $\mathcal C$, the improvement of $w$ over $v$ exceeds $g$ for every
+$\Sigma\in\mathcal C$ if and only if \eqref{eq:rule} holds. Every rule that is sound for all
+$\Sigma\in\mathcal C$ accepts a subset of the portfolios accepted by \eqref{eq:rule}.
+\end{theorem}
+\begin{proof}
+Sufficiency is immediate. If \eqref{eq:rule} fails, continuity and compactness give a $\Sigma\in\mathcal C$ at
+which the improvement is at most $g$, so a rule that accepts $w$ is not sound for that $\Sigma$.
+\end{proof}
+
+\begin{theorem}[Optimization and repeated use]\label{thm:uniform}
+If $\Prob\{\Sigma_t\in\mathcal C_t\text{ for every }t\}\ge1-\delta$, then for any candidates $w_t$ and
+benchmarks $v_t$ chosen using the data, the probability that some accepted improvement is false is at most
+$\delta$.
+\end{theorem}
+\begin{proof}
+On the covering event every accepted claim is true by Theorem~\ref{thm:front}, for every value the random
+$w_t,v_t$ may take. False acceptances are contained in its complement.
+\end{proof}
+
+The work is in producing the covering event. An interval that is valid for a fixed $w$ does not provide it.
+If an optimizer screens 100 candidates that all have no gain, and the 100 two-sided 95\% intervals are
+independent, the chance that at least one lower limit is positive is $1-0.975^{100}=0.920$. Sample splitting
+avoids the problem at the cost of data: the candidate is chosen on one part, and the interval is computed on
+the other.
+
+\begin{proposition}[Extra gates]\label{prop:gate}
+Let a sound rule accept on the event $A$, and let $H$ be any additional screen, for instance on rank or
+spectral stability. On the covering event the screened rule makes no fewer errors than the original (both make
+none) and can only reject more true improvements.
+\end{proposition}
+\begin{proof}
+$A\cap H\subseteq A$, and Theorem~\ref{thm:front}.
+\end{proof}
+
+A screen therefore needs its own reason: that it detects a violation of the assumptions behind $\mathcal C$,
+or that it is a mandate. This is why the certificate below reports $\psi$ but does not use it to decide.
+
+\section{Overlapping windows}\label{sec:overlap}
+
+Multi-day risk is usually estimated from overlapping sums. The loss of information does not depend on the
+query.
+
+\begin{proposition}\label{prop:overlap}
+Let $\varepsilon_t$ be i.i.d.\ $N(0,\Sigma)$, $X_s=\sum_{j=0}^{h-1}\varepsilon_{s+j}$, and
+$Z_s=X_s^\top BX_s$ with $\tr(B\Sigma B\Sigma)>0$. For $0\le\ell\le h$, $\Corr(Z_s,Z_{s+\ell})=(1-\ell/h)^2$, and
+the correlation is zero for $\ell\ge h$. For a long series the variance of the mean of $Z_s$ is that of
+$3h/(2h^2+1)$ times as many independent terms.
+\end{proposition}
+\begin{proof}
+For jointly Gaussian mean-zero vectors, $\Cov(X^\top BX,X'^\top BX')=2\tr(B\,\Cov(X,X')\,B\,\Cov(X',X))$. Here
+$\Cov(X_s,X_{s+\ell})=(h-\ell)\Sigma$, which gives $2(h-\ell)^2\tr(B\Sigma B\Sigma)$, and division by the
+value at $\ell=0$ gives the correlation. The variance inflation is
+$1+2\sum_{\ell=1}^{h-1}(1-\ell/h)^2=(2h^2+1)/(3h)$.
+\end{proof}
+
+At a 21-day horizon about 7\% of the overlapping windows count. This is a property of the overlapping
+estimator, not of the problem: for independent returns, estimating the daily covariance and multiplying by
+$h$ uses every observation.
+
+\section{The certificate}\label{sec:cert}
+
+Split the sample into a fitting part and an evaluation part. Choose $w$ on the first. On the second, subtract
+the sample mean from the returns and form the paired scores
+\[
+s_i=(v^\top \tilde Y_i)^2-(w^\top \tilde Y_i)^2,\qquad \tilde Y_i=Y_i-\bar Y .
+\]
+Their mean is the difference of the two sample variances and estimates the reduction $\ip{B}{\Sigma}$. The
+lower bound comes from a studentized circular-block bootstrap. The block length is four times the estimated
+integrated autocorrelation time of the scores, capped at one eighth of the sample. The certificate accepts
+when the bound exceeds a declared threshold, and otherwise the benchmark is held.
+
+Two published intervals are re-implemented for the same scores. H-CLUB \citep{fan2015risks} applied to a
+paired query with the sample covariance has the same point estimate; only the standard error differs. Robust
+H-CLUB \citep{fan2016robust} uses rank and quantile estimates of the covariance. The re-implementation uses
+Spearman's rather than Kendall's correlation, and neither was checked against the authors' code, so results
+against them should be read as indicative.
+
+Decisions are scored with a declared loss. Let $\pi_0$ be the prior probability that a candidate brings no
+gain, and $\kappa$ the cost of accepting such a candidate relative to the cost of rejecting a real gain. The
+expected cost per decision is $\pi_0\kappa\,\mathrm{FPR}+(1-\pi_0)(1-\mathrm{TPR})$. Each rule's threshold is tuned on separate
+calibration data, so the naive rule, which accepts when the point estimate clears a threshold, gets the same
+chance as the others.
+
+\section{Results}\label{sec:results}
+
+All data are simulated and all population covariances are known exactly.
+
+\paragraph{Selection.} With $n=80$ and $p=40$ independent assets, take the asset with the smallest sample
+variance and attach the ordinary 95\% interval computed from the same data. It covers the truth in 6.7\% of
+20{,}000 replications. For an asset fixed in advance the same interval covers in 91.7\%, so the loss comes
+from the selection.
+
+\paragraph{Coverage without selection.} Table~\ref{tab:cov} gives the coverage of the paired interval for a
+fixed query at $n=400$. The bootstrap version improves on a kernel standard error for autoregressive and
+heavy-tailed data. No version reaches 90\% in every cell. For Student-$t$ data with three degrees of freedom
+the score has infinite variance, so no interval based on a central limit theorem is valid there at any block
+length.
+
+\begin{table}[t]\centering\small
+\caption{Coverage of nominal 95\% intervals for a fixed paired query. $n=400$, 300 replications.}\label{tab:cov}
+\input{tables/coverage}
+\end{table}
+
+\paragraph{Decisions.} Table~\ref{tab:cost} gives expected cost at $\pi_0=0.5$ and $\kappa=20$. Every rule sees
+the same data, and differences are paired. The certificate beats the naive rule clearly in the persistent,
+heavy-tailed and mixed cells, but so do the published intervals. Its own contribution is the difference from
+H-CLUB, which is significant only in the persistent and mixed cells. Robust H-CLUB is better on average when
+tails are heavy, though not significantly, and much worse when they are not.
+
+\begin{table}[t]\centering\small
+\caption{Expected cost per decision ($\pi_0=0.5$, $\kappa=20$; lower is better) and paired differences,
+certificate minus alternative, with $t$ statistics. Two pools of simulated markets and ten splits per cell.}
+\label{tab:cost}
+\input{tables/cost}
+\end{table}
+
+\paragraph{Why it helps.} A two-by-two design separates persistence from tail weight
+(Table~\ref{tab:two}). Both raise the advantage over the naive rule, tail weight more, and together they
+add up to more than the sum of the parts. Under GARCH the paired scores are almost uncorrelated, because both
+portfolios are hit by the same volatility and the common part cancels. The large effective-sample loss that
+GARCH causes for a single variance does not carry over to the comparison of two.
+
+\begin{table}[t]\centering\small
+\caption{Persistence and tail weight. Expected cost of the certificate and of the naive rule.}\label{tab:two}
+\input{tables/two_by_two}
+\end{table}
+
+\paragraph{When not to use it.} The gain depends on the declared loss. In the calibration experiment the
+naive rule is better for $\kappa\le5$ at every prior up to 0.7, by as much as 41\%, and the certificate is ahead only from about $\kappa=20$
+at even odds, by 2.3\% at most in that pool. Measured in variance alone, accepting a worthless candidate costs
+about 4\% of what rejecting a good one costs, because the accepted portfolio is nearly as good as the
+benchmark. A large $\kappa$ therefore has to come from the institution: a mandate, leverage granted against
+the claim, or a regulatory consequence. Without one, the point estimate and a disclosed threshold are the
+better rule.
+
+\section{Limits, and claims this paper does not make}\label{sec:limits}
+
+\begin{itemize}[nosep]
+\item There is no market evidence here. An empirical protocol exists in the repository in draft and has not
+been run.
+\item The certificate has no finite-sample guarantee under dependence, and Table~\ref{tab:cov} shows it
+under-covers. Theorem~\ref{thm:uniform} applies to sets that cover, and the bootstrap bound is only an
+approximation to one.
+\item The interval idea is not new, and most of the gain over a naive rule belongs to it.
+\item An early form of this project limited portfolios to a number of principal components set by the sample
+size. That rule is false in general, for the reasons given after Corollary~\ref{cor:block}.
+\item Within-regime covariance does not always understate risk. Equation~\eqref{eq:stay} has a term of either
+sign.
+\item Splitting costs data. A set that covers uniformly over the optimizer's choices would avoid it, and I do
+not have a useful one.
+\end{itemize}
+
+\section*{Code and data}
+Code, tests, saved results and the scripts that produce each table are at
+\url{https://github.com/tanish88f/portfolio-risk-certificates}.
+
+\section*{Use of AI tools}
+The author used AI tools under their direction in conducting the research and preparing this manuscript. The author
+takes responsibility for the work and its conclusions.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

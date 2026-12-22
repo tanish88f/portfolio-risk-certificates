@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "p6-tpt"
+version = "0.2.0"
+description = "Certificates for claimed portfolio risk reduction"
+readme = "README.md"
+license = "MIT"
+authors = [{name = "Tanish Singh"}]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.21", "matplotlib>=3.8", "pytest>=8"]
+
+[project.scripts]
+p6-audit = "p6tpt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/p6-tpt/schemas" = ["schemas/*.json"]
+"share/p6-tpt/docs" = ["docs/*.md"]
+"share/p6-tpt/configs" = ["configs/*.json"]
+"share/p6-tpt/examples" = ["examples/*.json", "examples/*.py"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+pythonpath = ["src"]

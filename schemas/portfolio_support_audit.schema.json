@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://p6.example/schemas/portfolio-support-audit-v0.2.json",
+  "title": "P6/TPT Portfolio Support Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ambient_dimension",
+    "supported_rank",
+    "requested_rank",
+    "raw_horizon_windows",
+    "effective_horizon_windows",
+    "sample_rank_cap",
+    "spectral_rank",
+    "dimension_debt",
+    "support_utilization",
+    "unsupported_exposure",
+    "quadratic_unsupported_fraction",
+    "unsupported_exposure_interval",
+    "unsupported_l2",
+    "exposure_limit",
+    "rank_budget_breach",
+    "point_unsupported_exposure_breach",
+    "unsupported_exposure_breach",
+    "geometry_certified",
+    "gross_leverage_multiplier",
+    "gross_leverage_multiplier_semantics",
+    "repair_verified",
+    "robust_variance_surcharge",
+    "breach_repair",
+    "risk_committee_message",
+    "horizon"
+  ],
+  "properties": {
+    "ambient_dimension": {"type": "integer", "minimum": 1},
+    "supported_rank": {"type": "integer", "minimum": 0},
+    "requested_rank": {"type": "integer", "minimum": 0},
+    "raw_horizon_windows": {"type": "integer", "minimum": 0},
+    "effective_horizon_windows": {"type": "number", "minimum": 0},
+    "sample_rank_cap": {"type": "integer", "minimum": 0},
+    "spectral_rank": {"type": "integer", "minimum": 0},
+    "dimension_debt": {"type": "integer", "minimum": 0},
+    "support_utilization": {"type": ["number", "null"], "minimum": 0},
+    "unsupported_exposure": {"type": "number", "minimum": 0, "maximum": 1},
+    "quadratic_unsupported_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "unsupported_exposure_interval": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number", "minimum": 0, "maximum": 1},
+        {"type": "number", "minimum": 0, "maximum": 1}
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "unsupported_l2": {"type": "number", "minimum": 0},
+    "exposure_limit": {"type": "number", "minimum": 0, "maximum": 1},
+    "rank_budget_breach": {"type": "boolean"},
+    "point_unsupported_exposure_breach": {"type": "boolean"},
+    "unsupported_exposure_breach": {"type": "boolean"},
+    "geometry_certified": {"type": "boolean"},
+    "gross_leverage_multiplier": {"type": ["number", "null"], "minimum": 0},
+    "gross_leverage_multiplier_semantics": {
+      "type": ["string", "null"],
+      "enum": ["support_constrained_gross_over_original_gross", null]
+    },
+    "repair_verified": {"type": ["boolean", "null"]},
+    "robust_variance_surcharge": {"type": ["number", "null"], "minimum": 0},
+    "breach_repair": {"type": "string", "enum": ["none", "reallocate_not_rescale"]},
+    "risk_committee_message": {"type": "string", "minLength": 1},
+    "horizon": {"type": "integer", "minimum": 1}
+  }
+}

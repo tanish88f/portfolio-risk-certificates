@@ -1,0 +1,47 @@
+
+============================================================================================
+T1 SWEEP: Turn 5 G3 cells, ABSOLUTE cost, paired fixed-seed design
+============================================================================================
+                        cell  med m_eff    TPR             cert            naive  always_fallback    always_accept
+                         iid        400  0.977    0.0113+/-0.001    0.0506+/-0.014    0.5000+/-0.000   10.0000+/-0.000
+                    AR(0.90)         51  0.447    0.4409+/-0.023    0.7461+/-0.030    0.5000+/-0.000   10.0000+/-0.000
+                       GARCH        397  0.975    0.0281+/-0.015    0.0327+/-0.009    0.5000+/-0.000   10.0000+/-0.000
+                        t(3)        400  0.504    0.3348+/-0.012    0.7789+/-0.030    0.5000+/-0.000   10.0000+/-0.000
+
+  Turn 5 G3 reported: iid -2500%, AR +70.6%, GARCH -45.5%, t(3) +61.3%
+  Absolute differences (naive - cert; positive = certificate better):
+           iid +0.0392
+      AR(0.90) +0.3052
+         GARCH +0.0046
+          t(3) +0.4441
+
+============================================================================================
+T2 DECOMPOSE: persistence x tail weight (2x2)
+============================================================================================
+                        cell  med m_eff    TPR             cert            naive  always_fallback    always_accept
+     gauss, phi=0  (neither)        400  0.978    0.0110+/-0.001    0.0189+/-0.006    0.5000+/-0.000   10.0000+/-0.000
+   gauss, phi=0.90 (persist)         52  0.317    0.4762+/-0.016    0.7442+/-0.031    0.5000+/-0.000   10.0000+/-0.000
+     t3, phi=0  (tails only)        400  0.609    0.2630+/-0.010    0.6657+/-0.022    0.5000+/-0.000   10.0000+/-0.000
+         t3, phi=0.90 (both)         51  0.153    0.5124+/-0.013    1.3825+/-0.050    0.5000+/-0.000   10.0000+/-0.000
+
+  Absolute advantage (naive - cert):
+         gauss, phi=0  (neither) +0.0078
+       gauss, phi=0.90 (persist) +0.2680
+         t3, phi=0  (tails only) +0.4027
+             t3, phi=0.90 (both) +0.8701
+
+    main effect of PERSISTENCE  = +0.2602
+    main effect of TAILS        = +0.3949
+    interaction                 = +0.2072
+
+============================================================================================
+T3 GARCH: does the coverage failure harm the DECISION?
+============================================================================================
+                        cell  med m_eff    TPR             cert            naive  always_fallback    always_accept          abstain
+                       GARCH        397  0.975    0.0281+/-0.015    0.0327+/-0.009    0.5000+/-0.000   10.0000+/-0.000    0.0281+/-0.015
+          AR(0.90) reference         52  0.281    0.4469+/-0.023    0.9229+/-0.043    0.5000+/-0.000   10.0000+/-0.000    0.4663+/-0.027
+
+  GARCH:  abstain rate 0.0%
+    cert 0.0281   naive 0.0327   abstain-rule 0.0281   always-fallback 0.5000   always-accept 10.0000
+  AR(0.90) reference:  abstain rate 6.1%
+    cert 0.4469   naive 0.9229   abstain-rule 0.4663   always-fallback 0.5000   always-accept 10.0000

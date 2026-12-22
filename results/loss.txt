@@ -1,0 +1,109 @@
+==============================================================================
+POOL
+==============================================================================
+  4000 graded origins; P(true gain <= 0) in pool = 0.345
+  true gain: min -0.00191  median +0.00042 max +0.03287
+  |gain| in the marginal band (<= 1e-3): 55.3% of origins
+
+==============================================================================
+OPERATIONAL UNITS  (acceptance criterion 1)
+==============================================================================
+  mean EXCESS variance from accepting a no-gain candidate  = +0.000273
+  mean FOREGONE variance reduction from refusing a real gain = +0.006476
+  intrinsic magnitude ratio  |FP| / |FN| = 0.042
+
+  Reading: per DECISION, a false positive and a false negative are
+  worth about 0.04x each other in raw variance. So a
+  declared kappa = C_FP/C_FN above that reflects an INSTITUTIONAL
+  judgement -- tail convexity, mandate breach, reputational loss --
+  not a difference in mechanical variance impact.
+  A false positive is costlier than a false negative once
+  kappa > 23.73  (i.e. once the institution weights an
+  unsupported diversification claim more than that multiple of a
+  missed one).
+
+==============================================================================
+OPERATING CURVE  (materiality charge g_min sweeps the threshold)
+==============================================================================
+      g_min     TPR     FPR
+       -inf   1.000   1.000
+    -0.0020   0.981   0.940
+    +0.0000   0.637   0.008
+    +0.0010   0.514   0.000
+    +0.0020   0.437   0.000
+    +0.0040   0.347   0.000
+    +0.0080   0.213   0.000
+
+==============================================================================
+OPTIMAL POLICY MAP   A = always-accept   F = always-fallback   C = certificate
+==============================================================================
+   pi0 \ kappa      1      2      5     10     20     50    100
+           0.1      C      C      C      C      C      C      C
+           0.2      C      C      C      C      C      C      C
+           0.3      C      C      C      C      C      C      C
+           0.4      C      C      C      C      C      C      C
+           0.5      C      C      C      C      C      C      C
+           0.6      C      C      C      C      C      C      C
+           0.7      C      C      C      C      C      C      C
+           0.8      C      C      C      C      C      C      C
+           0.9      C      C      C      C      C      C      C
+
+==============================================================================
+THRESHOLD CURVE  (smallest kappa at which certificate beats always-accept)
+==============================================================================
+     pi0   kappa*     g_min*    cost C    cost A    cost F
+     0.1        3    -0.0004     0.233     0.300     0.900
+     0.2        1    -0.0005     0.191     0.200     0.800
+     0.3        1    -0.0004     0.193     0.300     0.700
+     0.4        1    -0.0003     0.187     0.400     0.600
+     0.5        1    -0.0002     0.165     0.500     0.500
+     0.6        1    -0.0002     0.141     0.600     0.400
+     0.7        1    -0.0001     0.112     0.700     0.300
+     0.8        1    +0.0001     0.078     0.800     0.200
+     0.9        1    +0.0002     0.039     0.900     0.100
+
+==============================================================================
+KILL GATE
+==============================================================================
+  certificate beats always-accept for SOME prior > 0.2 : True
+  certificate is cost-optimal in 63/63 (pi0, kappa) cells
+  --> Route 2 SURVIVES
+
+==============================================================================
+MATERIALITY CHARGE FOR TURN 5  (acceptance criterion 2: declare before data)
+==============================================================================
+  pi0=0.3 kappa=  5  ->  g_min =  -0.00010  (-0.74% of mean benchmark variance)  TPR 0.675 FPR 0.020
+  pi0=0.3 kappa= 20  ->  g_min =  +0.00020  (+1.49% of mean benchmark variance)  TPR 0.609 FPR 0.000
+  pi0=0.5 kappa=  5  ->  g_min =  +0.00020  (+1.49% of mean benchmark variance)  TPR 0.609 FPR 0.000
+  pi0=0.5 kappa= 20  ->  g_min =  +0.00020  (+1.49% of mean benchmark variance)  TPR 0.609 FPR 0.000
+  pi0=0.7 kappa=  5  ->  g_min =  +0.00020  (+1.49% of mean benchmark variance)  TPR 0.609 FPR 0.000
+  pi0=0.7 kappa= 20  ->  g_min =  +0.00020  (+1.49% of mean benchmark variance)  TPR 0.609 FPR 0.000
+
+==============================================================================
+CONTROL  naive point rule (accept iff gain_hat > c) vs certificate
+==============================================================================
+    pi0  kappa  cost CERT  cost NAIVE  advantage    winner
+    0.1      1     0.1000      0.0868   -15.21%     naive
+    0.1      5     0.2675      0.1996   -34.07%     naive
+    0.1     20     0.3327      0.2676   -24.34%     naive
+    0.1    100     0.3522      0.3299    -6.76%     naive
+    0.3      1     0.1929      0.1365   -41.37%     naive
+    0.3      5     0.2577      0.2070   -24.50%     naive
+    0.3     20     0.2739      0.2475   -10.66%     naive
+    0.3    100     0.2739      0.2803     2.29%      cert
+    0.5      1     0.1651      0.1305   -26.57%     naive
+    0.5      5     0.1957      0.1670   -17.17%     naive
+    0.5     20     0.1957      0.1957     0.01%      cert
+    0.5    100     0.1957      0.2002     2.29%      cert
+    0.7      1     0.1116      0.0899   -24.12%     naive
+    0.7      5     0.1174      0.1108    -5.95%     naive
+    0.7     20     0.1174      0.1201     2.29%      cert
+    0.7    100     0.1174      0.1201     2.29%      cert
+    0.9      1     0.0391      0.0356    -9.98%     naive
+    0.9      5     0.0391      0.0400     2.29%      cert
+    0.9     20     0.0391      0.0400     2.29%      cert
+    0.9    100     0.0391      0.0400     2.29%      cert
+
+  certificate strictly better in 8/20 cells
+  If this is ~0, the selection-valid uncertainty charge adds nothing
+  over a point estimate, and Route 2's mechanism is unidentified.

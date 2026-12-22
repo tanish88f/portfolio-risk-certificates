@@ -1,0 +1,253 @@
+{
+  "schema_version": "claim-ledger-1.0",
+  "as_of_utc": "2026-09-07T00:00:00Z",
+  "project": "P6/TPT Decision-Contract Quadratic Support",
+  "claim_promotion_rule": "A claim changes status only with a frozen supporting artifact, all adverse artifacts, an independent review state, and a recorded next kill test.",
+  "claims": [
+    {
+      "claim_id": "DCQS-C1-001",
+      "exact_statement": "If only P Sigma P is supported and Q=I-P, the unsupported Frobenius fraction of the quadratic query ww' is psi=2 phi-phi^2, where phi=||Qw||^2/||w||^2.",
+      "claim_class": "C1-algebraic-identity",
+      "scope_and_assumptions": [
+        "P is an orthogonal projector",
+        "support refers exactly to the P Sigma P covariance block",
+        "the norm is Frobenius in symmetric covariance-parameter space"
+      ],
+      "closest_prior_art": [],
+      "supporting_artifacts": [
+        "docs/THEORY.md#proposition-3--unsupported-quadratic-query-fraction",
+        "tests/test_exposure.py",
+        "tests/test_v03_psi_disclosure.py"
+      ],
+      "adverse_artifacts": [],
+      "status": "supported",
+      "allowed_public_language": "For the stated block-support geometry, psi exactly equals 2 phi minus phi squared.",
+      "forbidden_public_language": "Psi is a confidence interval or universally measures unidentified portfolio risk.",
+      "next_kill_test": "Independent proof check, orthogonal-coordinate invariance reproduction, and an explicit asset-cloning non-invariance demonstration.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C2-001",
+      "exact_statement": "Joint lower confidence coverage over a declared candidate family controls false diversification recognition for any portfolio selected from that family and authorized only when its lower bound exceeds the materiality hurdle.",
+      "claim_class": "C2-theorem-under-assumptions",
+      "scope_and_assumptions": [
+        "joint coverage includes the actual candidate family and benchmark",
+        "the selection and authorization rules are within the frozen decision contract",
+        "candidate and benchmark risky budgets are comparable"
+      ],
+      "closest_prior_art": [
+        "High Confidence Policy Improvement, ICML 2015",
+        "Inference on Winners, QJE 2024",
+        "Learn then Test, 2022"
+      ],
+      "supporting_artifacts": [
+        "docs/THEORY.md#theorem-1--uniform-coverage-survives-optimization",
+        "tests/test_contract_certificate.py",
+        "tests/test_solvency.py"
+      ],
+      "adverse_artifacts": [
+        "docs/VALIDATION_REPORT.md#12-optimizers-curse"
+      ],
+      "status": "narrowed",
+      "allowed_public_language": "The selection guarantee follows when a genuinely jointly valid family is available.",
+      "forbidden_public_language": "The current implementation provides sharp uniform validity for arbitrary continuous optimizers.",
+      "next_kill_test": "Construct and benchmark a non-vacuous continuous query-class confidence procedure.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C2-002",
+      "exact_statement": "Under assumptions A1-A6, stay covariance differs from decision covariance by a nonnegative transition-shock term and a successor-regime term of unrestricted sign.",
+      "claim_class": "C2-theorem-under-assumptions",
+      "scope_and_assumptions": [
+        "the restricted stay-only information set",
+        "exogenous regime process",
+        "conditionally independent zero-mean daily returns",
+        "one-sided transition-shock convention"
+      ],
+      "closest_prior_art": [
+        "Forbes and Rigobon, Journal of Finance 2002",
+        "conditional-correlation and survival-conditioning literature"
+      ],
+      "supporting_artifacts": [
+        "docs/THEOREM_NONIDENTIFIABILITY.md",
+        "scripts/verify_theorem_nonidentifiability.py"
+      ],
+      "adverse_artifacts": [
+        "docs/THEOREM_NONIDENTIFIABILITY.md#0-errata--what-the-first-draft-of-this-file-got-wrong"
+      ],
+      "status": "narrowed",
+      "allowed_public_language": "The corrected two-term identity holds under A1-A6 for the stated restricted estimand.",
+      "forbidden_public_language": "All regime-aware portfolio systems underestimate risk or cannot identify decision covariance.",
+      "next_kill_test": "Add full-path Markov-switching and DCC comparators and relax the zero-mean/independence assumptions.",
+      "owner": "unassigned",
+      "independent_review": "adversarial_internal_only",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C3-001",
+      "exact_statement": "The current adaptive P6 certificate has lower declared decision cost than a fixed-bandwidth H-CLUB comparator in strongly persistent and heterogeneous simulation cells.",
+      "claim_class": "C3-simulation",
+      "scope_and_assumptions": [
+        "Turn 8 synthetic DGPs",
+        "20 paired estimates per cell",
+        "declared false-positive to false-negative cost ratio of 20",
+        "approximate comparator implementations"
+      ],
+      "closest_prior_art": [
+        "doi:10.1016/j.jeconom.2015.02.015",
+        "doi:10.1016/j.jeconom.2016.05.008"
+      ],
+      "supporting_artifacts": [
+        "docs/TURN8_COMPARATOR_RECORD.md",
+        "scripts/turn8_comparator_benchmark.py"
+      ],
+      "adverse_artifacts": [
+        "docs/TURN8_COMPARATOR_RECORD.md#caveats-that-must-travel-with-these-numbers",
+        "docs/LOSS_FUNCTION_SETTLEMENT.md"
+      ],
+      "status": "candidate",
+      "allowed_public_language": "In the recorded Turn 8 cells, an approximately 0.06 absolute-cost edge appeared in persistent and mixed settings.",
+      "forbidden_public_language": "P6 has proven superior to H-CLUB or Robust H-CLUB.",
+      "next_kill_test": "Source-parity comparators, power calculation, at least 1000 primary replications, and familywise inference.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C0-EDC",
+      "exact_statement": "Earned Diversification Credit is the positive part of a selection-valid lower bound on net diversification gain after the contract's materiality hurdle; Uncertified Diversification Reserve is the nonnegative gap between estimated and earned credit.",
+      "claim_class": "C0-definition",
+      "scope_and_assumptions": [
+        "relative to a declared benchmark",
+        "same risky budget and exact decision contract",
+        "relative recognition measure rather than an absolute solvency bound"
+      ],
+      "closest_prior_art": [
+        "H-CLUB portfolio risk bounds",
+        "high-confidence safe policy improvement",
+        "regulatory diversification-benefit governance"
+      ],
+      "supporting_artifacts": [
+        "src/p6tpt/recognition.py"
+      ],
+      "adverse_artifacts": [],
+      "status": "candidate",
+      "allowed_public_language": "We define EDC and UDR as proposed portfolio-recognition quantities.",
+      "forbidden_public_language": "EDC is already an accepted accounting, capital, or regulatory measure.",
+      "next_kill_test": "Prior-art review, axiomatic characterization, stakeholder review, and locked predictive calibration.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C4-001",
+      "exact_statement": "The Uncertified Diversification Reserve predicts out-of-sample failure beyond estimated gain, leverage, turnover, volatility, estimator, dimension, and regime controls.",
+      "claim_class": "C4-historical-empirical",
+      "scope_and_assumptions": [
+        "frozen multi-market panel",
+        "decision-level paired outcomes",
+        "predeclared conditional model and multiplicity control"
+      ],
+      "closest_prior_art": [
+        "portfolio model-risk and diversification-benefit literature"
+      ],
+      "supporting_artifacts": [],
+      "adverse_artifacts": [],
+      "status": "open",
+      "allowed_public_language": "This is the primary empirical hypothesis.",
+      "forbidden_public_language": "UDR has been shown to predict real portfolio failures.",
+      "next_kill_test": "Independent execution on an externally escrowed panel followed by cross-market transport and a prospective shadow trial.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C1-IDENTIFICATION",
+      "exact_statement": "For a nonempty contract-identified set of symmetric quadratic target matrices, the query q_H(M)=<H,M>_F is point identified if and only if H is orthogonal to the span of all target-matrix differences that are observationally invisible under that contract.",
+      "claim_class": "C1-algebraic-identification-result",
+      "scope_and_assumptions": [
+        "the declared target is a symmetric matrix and the claim is linear in that matrix",
+        "observational equivalence is defined by the complete experiment available to the certifier",
+        "point identification is relative to the declared admissible model class"
+      ],
+      "closest_prior_art": [
+        "linear functional identification and partial-identification theory",
+        "two-point minimax and observational-equivalence arguments"
+      ],
+      "supporting_artifacts": [
+        "docs/FOUNDATIONS_RECONSTRUCTION.md#theorem-2--identification-annihilator-theorem",
+        "scripts/verify_foundations_reconstruction.py"
+      ],
+      "adverse_artifacts": [],
+      "status": "supported_not_alone_novel",
+      "allowed_public_language": "For the declared identified set, supported quadratic queries are exactly the annihilator of observational ambiguity.",
+      "forbidden_public_language": "Finite-sample PCA rank or a spectral threshold universally equals the dimension of identifiable portfolio risk.",
+      "next_kill_test": "Characterize the ambiguity span for a nontrivial live portfolio contract and obtain an independent proof review.",
+      "owner": "unassigned",
+      "independent_review": "adversarial_internal_only",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C0-RECOGNITION-SOFTWARE",
+      "exact_statement": "The prototype recognition transform grants positive Earned Diversification Credit only from a structurally consistent, contract-bound, selection-valid, dependence-policy-valid, equal-budget paired covariance certificate whose lower bound clears a nonnegative materiality hurdle.",
+      "claim_class": "C0-software-behavior",
+      "scope_and_assumptions": [
+        "package API version 0.2",
+        "target_type is explicitly conditional_covariance",
+        "selection and dependence validity remain caller-attested rather than independently resolved"
+      ],
+      "closest_prior_art": [
+        "high-confidence safe policy improvement",
+        "portfolio risk confidence bounds",
+        "model-risk governance controls"
+      ],
+      "supporting_artifacts": [
+        "src/p6tpt/recognition.py",
+        "schemas/diversification_recognition.schema.json",
+        "tests/test_recognition.py"
+      ],
+      "adverse_artifacts": [
+        "docs/CLAIM_REGISTER.md"
+      ],
+      "status": "supported_software_only",
+      "allowed_public_language": "The research prototype implements fail-closed EDC and UDR accounting for its declared covariance-certificate type.",
+      "forbidden_public_language": "The prototype independently proves certificate validity or issues a production-grade Risk Evidence Passport.",
+      "next_kill_test": "Replace caller booleans with immutable row and episode lineage plus a signed inference-policy registry.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    },
+    {
+      "claim_id": "DCQS-C6-001",
+      "exact_statement": "Decision-contract quadratic support is a new law of finance.",
+      "claim_class": "C6-industry-principle",
+      "scope_and_assumptions": [
+        "selection validity",
+        "sequential validity",
+        "non-degenerate action",
+        "multi-market and institutional transport",
+        "independent replication"
+      ],
+      "closest_prior_art": [
+        "all references attached to lower-level claims"
+      ],
+      "supporting_artifacts": [],
+      "adverse_artifacts": [
+        "docs/VALIDATION_REPORT.md",
+        "docs/TURN8_COMPARATOR_RECORD.md",
+        "docs/THEOREM_NONIDENTIFIABILITY.md#0-errata--what-the-first-draft-of-this-file-got-wrong"
+      ],
+      "status": "open",
+      "allowed_public_language": "DCQSL is a proposed principle and research target.",
+      "forbidden_public_language": "P6 is currently a proven or validated law of finance.",
+      "next_kill_test": "Pass every C1-C5 gate with external replication before review.",
+      "owner": "unassigned",
+      "independent_review": "not_started",
+      "last_reviewed_utc": "2026-09-07T00:00:00Z"
+    }
+  ]
+}

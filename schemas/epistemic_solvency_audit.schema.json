@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://p6.example/schemas/epistemic-solvency-audit-v0.2.json",
+  "title": "P6/TPT Epistemic Solvency Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_fingerprint",
+    "assurance_level",
+    "ambient_dimension",
+    "candidate_weights_fingerprint",
+    "dimension_supply_rank",
+    "dimension_evidence_fingerprint",
+    "dimension_assurance_source",
+    "unsupported_exposure",
+    "quadratic_query_unsupported_fraction",
+    "geometry_interval",
+    "geometry_certified",
+    "geometry_assurance_level",
+    "candidate_variance_estimate",
+    "candidate_risk_interval",
+    "risk_query_selection_valid",
+    "risk_dependence_policy_validated",
+    "diversification_gain_estimate",
+    "diversification_gain_interval",
+    "diversification_gain_lcb",
+    "earned_diversification",
+    "fallback_required",
+    "expiry",
+    "risk_committee_message"
+  ],
+  "properties": {
+    "contract_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "assurance_level": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ambient_dimension": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "candidate_weights_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dimension_supply_rank": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "dimension_evidence_fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dimension_assurance_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "diagnostic",
+        "raw-pipeline-covered",
+        "structural-exact",
+        null
+      ]
+    },
+    "unsupported_exposure": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "quadratic_query_unsupported_fraction": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "geometry_interval": {
+      "$ref": "#/$defs/nullableInterval"
+    },
+    "geometry_certified": {
+      "type": "boolean"
+    },
+    "geometry_assurance_level": {
+      "type": "string",
+      "const": "geometry-disclosure",
+      "description": "Assurance label for phi/psi. Geometry is disclosed, never certifying: a geometry breach cannot block a candidate whose direct paired diversification certificate has passed (protocol v0.3 Section 2.6)."
+    },
+    "candidate_variance_estimate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "candidate_risk_interval": {
+      "$ref": "#/$defs/nullableNonnegativeInterval"
+    },
+    "risk_query_selection_valid": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "risk_dependence_policy_validated": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "diversification_gain_estimate": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "diversification_gain_interval": {
+      "$ref": "#/$defs/nullableSignedInterval"
+    },
+    "diversification_gain_lcb": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "earned_diversification": {
+      "type": "boolean"
+    },
+    "fallback_required": {
+      "type": "boolean"
+    },
+    "expiry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk_committee_message": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "nullableInterval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "nullableNonnegativeInterval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "nullableSignedInterval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    }
+  }
+}

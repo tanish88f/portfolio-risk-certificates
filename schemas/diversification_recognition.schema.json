@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://p6.example/schemas/diversification-recognition-v0.1.json",
+  "title": "P6/TPT Diversification Recognition",
+  "type": "object",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "eligible_for_recognition": {"const": true}
+        },
+        "required": ["eligible_for_recognition"]
+      },
+      "then": {
+        "properties": {
+          "contract_fingerprint": {
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  ],
+  "required": [
+    "contract_fingerprint",
+    "candidate_weights_fingerprint",
+    "benchmark_weights_fingerprint",
+    "target_type",
+    "target_units",
+    "confidence",
+    "estimated_gain",
+    "lower_gain",
+    "materiality_hurdle",
+    "estimated_credit",
+    "earned_diversification_credit",
+    "uncertified_diversification_reserve",
+    "recognized_fraction",
+    "eligible_for_recognition",
+    "eligibility_failures",
+    "benchmark_variance_estimate",
+    "governed_variance_from_benchmark",
+    "benchmark_cap_applied",
+    "assurance_level"
+  ],
+  "properties": {
+    "contract_fingerprint": {
+      "type": "string"
+    },
+    "candidate_weights_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "benchmark_weights_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_type": {
+      "const": "conditional_covariance"
+    },
+    "target_units": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "confidence": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "estimated_gain": {"type": "number"},
+    "lower_gain": {"type": "number"},
+    "materiality_hurdle": {"type": "number", "minimum": 0},
+    "estimated_credit": {"type": "number", "minimum": 0},
+    "earned_diversification_credit": {"type": "number", "minimum": 0},
+    "uncertified_diversification_reserve": {"type": "number", "minimum": 0},
+    "recognized_fraction": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "eligible_for_recognition": {"type": "boolean"},
+    "eligibility_failures": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "benchmark_variance_estimate": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "governed_variance_from_benchmark": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "benchmark_cap_applied": {"type": "boolean"},
+    "assurance_level": {"type": "string", "minLength": 1}
+  }
+}

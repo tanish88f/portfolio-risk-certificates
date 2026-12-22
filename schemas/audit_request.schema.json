@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://p6.example/schemas/portfolio-support-request-v0.2.json",
+  "title": "P6/TPT Legacy Geometry Audit Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "weights",
+    "supported_basis",
+    "run_lengths",
+    "horizon",
+    "dependence_ratio",
+    "alpha",
+    "spectral_rank",
+    "exposure_limit",
+    "requested_rank"
+  ],
+  "properties": {
+    "weights": {"type": "array", "items": {"type": "number"}, "minItems": 1},
+    "supported_basis": {
+      "type": "array",
+      "items": {"type": "array", "items": {"type": "number"}}
+    },
+    "run_lengths": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+    "horizon": {"type": "integer", "minimum": 1},
+    "dependence_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+    "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+    "spectral_rank": {"type": "integer", "minimum": 0},
+    "exposure_limit": {"type": "number", "minimum": 0, "maximum": 1},
+    "requested_rank": {"type": "integer", "minimum": 0},
+    "repaired_weights": {"type": "array", "items": {"type": "number"}, "minItems": 1},
+    "projector_error_bound": {"type": "number", "minimum": 0, "maximum": 1},
+    "unsupported_variance_bound": {"type": "number", "minimum": 0}
+  }
+}

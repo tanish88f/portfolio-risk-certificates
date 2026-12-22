@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://p6.example/schemas/dimension-evidence-v0.2.json",
+  "title": "P6/TPT Contract-Bound Dimension Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_fingerprint",
+    "budget",
+    "basis_rows",
+    "projector_error_bound",
+    "assurance_source",
+    "method",
+    "projector_fingerprint",
+    "evidence_fingerprint"
+  ],
+  "properties": {
+    "contract_fingerprint": {"$ref": "#/$defs/sha256"},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambient_dimension",
+        "horizon",
+        "run_lengths",
+        "raw_horizon_windows",
+        "dependence_ratio",
+        "effective_horizon_windows",
+        "alpha",
+        "sample_rank_cap",
+        "spectral_rank",
+        "supported_rank"
+      ],
+      "properties": {
+        "ambient_dimension": {"type": "integer", "minimum": 1},
+        "horizon": {"type": "integer", "minimum": 1},
+        "run_lengths": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+        "raw_horizon_windows": {"type": "integer", "minimum": 0},
+        "dependence_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "effective_horizon_windows": {"type": "number", "minimum": 0},
+        "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+        "sample_rank_cap": {"type": "integer", "minimum": 0},
+        "spectral_rank": {"type": "integer", "minimum": 0},
+        "supported_rank": {"type": "integer", "minimum": 0}
+      }
+    },
+    "basis_rows": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}
+      ]
+    },
+    "projector_error_bound": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "assurance_source": {
+      "type": "string",
+      "enum": ["diagnostic", "raw-pipeline-covered", "structural-exact"]
+    },
+    "method": {"type": "string", "minLength": 1},
+    "projector_fingerprint": {"$ref": "#/$defs/sha256"},
+    "evidence_fingerprint": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -4,9 +4,13 @@ An optimizer hands back a portfolio and says it has less variance than the bench
 out when that statement can be trusted, gives a test for it, and measures the test against a naive rule and
 two published methods. All evidence is simulated, so the truth is known in every experiment.
 
-![Three panels. a: a nominal 95% interval covers 80% to 94% of the time for a fixed portfolio pair, and 6.7% for the asset picked because it had the lowest variance. b: the certificate is far cheaper than the naive rule under persistence, heavy tails and mixed data. c: against two published intervals the differences are much smaller.](figures/summary.png)
+![Three panels. a: one simulated sample of 40 identical assets with their 95% intervals; the one picked for its low estimate has an interval that ends below the truth. b: over 20,000 samples the lowest of 40 estimates sits far below that of an asset fixed in advance. c: coverage falls from 92% to 6.7% as the number of assets to choose from grows.](figures/selection.png)
 
-**a:** how often a 95% interval is right. **b, c:** expected cost of the certificate minus that of each
+**What choosing on the same data does to a 95% interval** (simulated).
+
+![Three panels. a: coverage of a nominal 95% interval for a fixed portfolio pair, between 76% and 94%. b: the certificate is far cheaper than the naive rule under persistence, heavy tails and mixed data. c: against two published intervals the differences are much smaller.](figures/summary.png)
+
+**a:** how often a 95% interval is right for a fixed portfolio pair. **b, c:** expected cost of the certificate minus that of each
 alternative, with 95% intervals. Left of zero the certificate is cheaper.
 
 **The certificate beats the naive rule when returns are persistent or heavy-tailed. Most of that gain is

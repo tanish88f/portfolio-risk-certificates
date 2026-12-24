@@ -52,7 +52,7 @@ its sign is not fixed. Theorems~\ref{thm:front} and~\ref{thm:uniform} say which 
 optimizer. The proofs are short and mostly standard. The value is in having the conditions stated for one decision.
 
 \paragraph{What the simulations show.}
-Fig.~\ref{fig:summary} gives the main results. Selection on the same data destroys an ordinary interval. A certificate based on
+Fig.~\ref{fig:summary} gives the main results. Selection on the same data destroys an ordinary interval (Fig.~\ref{fig:selection}). A certificate based on
 a separate sample beats a naive rule clearly when returns are persistent or heavy-tailed. Most of that gain is shared with
 intervals published ten years ago. And the certificate is not free: when false claims are cheap, the naive rule is the better one (Fig.~\ref{fig:boundary}).
 
@@ -70,10 +70,9 @@ assume.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/summary.pdf}
-\caption{The main results, all simulated. (a) Coverage of nominal 95\% intervals. Above the line: a fixed portfolio pair at $n=400$ (300 replications), with a kernel
-standard error and with the block bootstrap. Below: the variance of one asset at $n=80$, for an asset fixed in advance and for the one with the lowest
-sample variance (20{,}000 replications). (b, c) Expected cost of the certificate minus that of each alternative, with 95\% intervals, for a prior of one half and a false claim
-that costs 20 missed gains. Left of zero the certificate is cheaper.}
+\caption{A fixed query and the decisions built on it, all simulated. (a) Coverage of nominal 95\% intervals for a portfolio pair fixed in advance, at $n=400$
+(300 replications), with a kernel standard error and with the block bootstrap. (b, c) Expected cost of the certificate minus that of each alternative, with 95\% intervals,
+for a prior of one half and a false claim that costs 20 missed gains. Left of zero (shaded) the certificate is cheaper.}
 \label{fig:summary}
 \end{figure*}
 
@@ -312,12 +311,21 @@ chance as the others.
 
 All data are simulated and all population covariances are known exactly.
 
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/selection.pdf}
+\caption{What choosing on the same data does to an interval, simulated with $n=80$ and independent standard normal assets, so that every true variance is one.
+(a) The first of the replications: the 40 ordinary 95\% intervals, ordered by the estimate; intervals that miss the truth are in red, and the asset an optimizer
+would pick is the thick one at the left. (b) Over 20{,}000 replications, the estimate for an asset fixed in advance and for the lowest of 40. (c) Coverage of the
+interval of the lowest of the first $m$ assets, against $m$, on the same draws.}
+\label{fig:selection}
+\end{figure*}
+
 \paragraph{Selection.} With $n=80$ and $p=40$ independent assets, take the asset with the smallest sample
 variance and attach the ordinary 95\% interval computed from the same data. It covers the truth in 6.7\% of
 20{,}000 replications. For an asset fixed in advance the same interval covers in 91.7\%, so the loss comes
-from the selection.
+from the selection. Fig.~\ref{fig:selection} shows the mechanism, and how coverage falls as the number of assets to choose from grows.
 
-\paragraph{Coverage without selection.} Fig.~\ref{fig:summary}(a) also gives the coverage of the paired interval for a
+\paragraph{Coverage without selection.} Fig.~\ref{fig:summary}(a) gives the coverage of the paired interval for a
 fixed query at $n=400$. The bootstrap covers 93.7\% for independent Gaussian data, 89.0\% for autoregressive data with $\phi=0.90$, 86.0\% for Student-$t$ data with
 three degrees of freedom and 79.7\% for GARCH. A kernel standard error gives 93.7\%, 76.0\%, 82.3\% and 79.0\%.
 For the Student-$t$ case
@@ -359,7 +367,7 @@ better rule.
 \begin{figure}[t]\centering
 \includegraphics[width=\columnwidth]{figs/boundary.pdf}
 \caption{Where the certificate pays. Expected cost saved relative to the naive rule in the calibration experiment, by the cost of a false claim and by the
-share of candidates that bring no gain.}
+share of candidates that bring no gain. Positive values (blue): the certificate is cheaper. Negative values (red): it costs more.}
 \label{fig:boundary}
 \end{figure}
 

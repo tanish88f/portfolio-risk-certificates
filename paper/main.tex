@@ -44,25 +44,38 @@ false, and collecting more data of the same kind repairs only some of them.
 
 This paper sets out what must hold for such a claim to be true, and tests a rule for accepting it.
 
+\paragraph{The answer in brief.}
+Take 40 assets that all have variance one, observe 80 returns, and pick the asset that looks safest. The usual
+95\% interval for its variance contains the truth in about 7\% of samples, although for an asset named in advance it
+does so in 92\%. The number is wrong because the data were used twice. So the claim has to be tested on data that
+did not choose the portfolio, and even then it can fail: the data may not determine the claimed reduction at all, or
+the regime in which they were collected may end while the position is held.
+
 \paragraph{What is proved.}
 The claim is one linear functional of the covariance matrix, and Theorem~\ref{thm:annih} says which functionals the data can
-determine. Theorem~\ref{thm:stay} decomposes the error made when a covariance estimated within a regime is used
-for a position that is held through the regime's end. The error has two terms, and
-its sign is not fixed. Theorems~\ref{thm:front} and~\ref{thm:uniform} say which acceptance rule is the most permissive sound one, and when it survives an
-optimizer. The proofs are short and mostly standard. The value is in having the conditions stated for one decision.
+determine. If only a block of the covariance matrix is known, a claim about two portfolios is determined only if both
+stay inside that block, apart from the trivial case $w=\pm v$ (Corollary~\ref{cor:block}). Theorem~\ref{thm:stay}
+decomposes the error made when a covariance estimated within a regime is used for a position that is held through the
+regime's end. The error has two terms, and its sign is not fixed. Theorems~\ref{thm:front} and~\ref{thm:uniform} say
+which acceptance rule is the most permissive sound one, and when it survives an optimizer. The proofs are short and
+mostly standard. The value is in having the conditions stated for one decision.
 
 \paragraph{What the simulations show.}
 Fig.~\ref{fig:summary} gives the main results. Selection on the same data destroys an ordinary interval (Fig.~\ref{fig:selection}). A certificate based on
 a separate sample beats a naive rule clearly when returns are persistent or heavy-tailed. Most of that gain is shared with
-intervals published ten years ago. And the certificate is not free: when false claims are cheap, the naive rule is the better one (Fig.~\ref{fig:boundary}).
+published intervals. And the certificate is not free: when false claims are cheap, the naive rule is the better one (Fig.~\ref{fig:boundary}).
 
 \paragraph{Related work.}
 \citet{fan2015risks} give high-confidence bounds for the
 variance of large portfolios, and \citet{fan2016robust} extend them to heavy tails and dependence, with a
-data-splitting result for random weights. Robust optimization over confidence regions goes back at least to
-\citet{goldfarb2003robust}. Inference after picking a winner is treated by \citet{andrews2024inference}, and
-high-confidence policy improvement by \citet{thomas2015high}. This paper does not propose a new principle to
-compete with these.
+data-splitting result for random weights. A studentized time-series bootstrap test for the difference between the
+variances of two strategies is due to \citet{ledoit2011variance}, building on \citet{ledoit2008robust}; the interval
+used here is of that kind. The upward bias of a value chosen for looking best is the optimizer's curse of
+\citet{smith2006optimizer}, and inference after picking a winner is treated by \citet{andrews2024inference}. Robust
+optimization over confidence regions goes back at least to \citet{goldfarb2003robust}, and high-confidence policy
+improvement is studied by \citet{thomas2015high}. This paper does not propose a new interval or a new principle to
+compete with these. It states the conditions under which one portfolio claim may be accepted and measures the price of
+accepting it that way.
 
 Several stronger claims were made in earlier drafts of this project and then refuted by its own tests. The
 repository keeps the record of each one. Section~\ref{sec:limits} lists those a reader is most likely to
@@ -133,8 +146,9 @@ components corresponds to a very pessimistic $\mathcal I$.
 \begin{corollary}[Only one block is known]\label{cor:block}
 Let $P$ be an orthogonal projector, $Q=I-P$, and suppose the data determine $P\Sigma P=S$ and nothing else,
 so $\mathcal I=\{\Sigma\succeq0:P\Sigma P=S\}$. If $Qw=0$, the variance $w^\top\Sigma w$ is identified. If
-$Qw\neq0$, its supremum over $\mathcal I$ is $+\infty$. The squared Frobenius share of $ww^\top$ outside the
-known block is
+$Qw\neq0$, its supremum over $\mathcal I$ is $+\infty$. If moreover $S$ is positive definite on the range of $P$,
+the reduction $\ip{B}{\Sigma}$ is identified exactly when $w=\pm v$ or $Qv=Qw=0$, and otherwise it is unbounded over
+$\mathcal I$. The squared Frobenius share of $ww^\top$ outside the known block is
 \begin{equation}\label{eq:psi}
 \psi=1-\frac{\|Pww^\top P\|_F^2}{\|ww^\top\|_F^2}=2\phi-\phi^2,\qquad \phi=\frac{\|Qw\|^2}{\|w\|^2}.
 \end{equation}
@@ -142,8 +156,18 @@ known block is
 \begin{proof}
 If $Qw=0$ then $w^\top\Sigma w=w^\top Sw$. Otherwise put $q=Qw/\|Qw\|$ and $\Sigma_\lambda=S+\lambda qq^\top$,
 which is positive semidefinite, has the same $P$-block, and has $w^\top\Sigma_\lambda w=w^\top
-Sw+\lambda\|Qw\|^2$. For \eqref{eq:psi}, $\|ww^\top\|_F=\|w\|^2$ and $\|Pww^\top P\|_F=\|Pw\|^2=(1-\phi)\|w\|^2$.
+Sw+\lambda\|Qw\|^2$. For the reduction, positive definiteness of $S$ allows any small symmetric change $M$ with
+$PMP=0$ at a point of $\mathcal I$, so $\mathcal N$ consists of all such $M$ and Theorem~\ref{thm:annih} requires
+$B=PBP$, that is $QB=0$, that is $(Qv)v^\top=(Qw)w^\top$. If $v$ and $w$ are independent this forces $Qv=Qw=0$; if
+they are proportional it gives $w=\pm v$ or $Qv=Qw=0$. When $B\ne PBP$, work in blocks on the ranges of $P$ and
+$Q$ and take $\Sigma$ with cross block $C$ and lower block $D\succeq C^\top S^{-1}C$. If $QBQ\ne0$, put $C=0$ and let
+$D$ grow along an eigenvector of $QBQ$ with a nonzero eigenvalue. If $QBQ=0$, put $C=tPBQ$ and
+$D=C^\top S^{-1}C$; the reduction is then linear in $t$. For \eqref{eq:psi}, $\|ww^\top\|_F=\|w\|^2$ and $\|Pww^\top P\|_F=\|Pw\|^2=(1-\phi)\|w\|^2$.
 \end{proof}
+
+So pairing gives no help with identification. Two portfolios with the same loading on the unknown block still have an
+unidentified difference, through the covariances between that loading and the known block. Pairing helps estimation
+only.
 
 The share $\psi$ is a geometric quantity, not a share of risk. Any restriction on the unknown block, such as a
 factor model or a direct look at the portfolio's own return series, shrinks $\mathcal I$, and the infinite
@@ -188,8 +212,8 @@ Under Assumption~\ref{ass:regime} the variance of the position over $h$ periods 
 \begin{equation}\label{eq:stay}
 q^{\mathrm{dec}}(w)=h\,w^\top\Sigma_cw+\nu_h\,\gamma\,(u^\top w)^2+\mu_h\,w^\top(\Sigma_{c'}-\Sigma_c)w .
 \end{equation}
-The within-regime target is the first term alone. For every estimator $T$ computed only from within-regime
-windows, at every sample size,
+The within-regime target is the first term alone. Suppose further that $\gamma$ changes the law of returns on
+transition days only. Then for every estimator $T$ computed only from within-regime windows, at every sample size,
 \[
 \max_{\gamma\in\{0,\Gamma\}}\E_\gamma|T-q^{\mathrm{dec}}_\gamma(w)|\ \ge\ \tfrac12\,\nu_h\,\Gamma\,(u^\top w)^2 .
 \]
@@ -198,15 +222,19 @@ windows, at every sample size,
 Condition on the regime path. The $h$ returns are independent with mean zero, so variances add over the three
 kinds of day, and the conditional means contribute nothing to the law of total variance. Taking expectations
 of the day counts, which sum to $h$, gives \eqref{eq:stay}. Within-regime windows contain no transition day,
-and the regime path does not depend on $\gamma$, so the law of the within-regime sample is the same for
-$\gamma=0$ and $\gamma=\Gamma$. The two targets differ by $\nu_h\Gamma(u^\top w)^2$, and
+the regime path does not depend on $\gamma$, and by the added hypothesis neither does the law of the other days, so
+the law of the within-regime sample is the same for $\gamma=0$ and $\gamma=\Gamma$. The two targets differ by $\nu_h\Gamma(u^\top w)^2$, and
 Theorem~\ref{thm:twopoint} applies with $\TV=0$.
 \end{proof}
 
 The second term of \eqref{eq:stay} is nonnegative. The third has no fixed sign. A crisis regime is usually
-followed by a calmer one, so $w^\top(\Sigma_{c'}-\Sigma_c)w<0$ and the within-regime number can
-\emph{overstate} the risk of the position until the transition shock dominates. With $p=4$, $h=21$,
-$\Sigma_c=I$ and $\Sigma_{c'}=I/4$, the crossover in simulation lies between $\gamma=12$ and $\gamma=25$.
+followed by a calmer one, so that $w^\top(\Sigma_{c'}-\Sigma_c)w<0$. The within-regime number then \emph{overstates}
+the risk of the position exactly when
+\[
+\nu_h\,\gamma\,(u^\top w)^2<\mu_h\,w^\top(\Sigma_c-\Sigma_{c'})w .
+\]
+In a simulation with $p=4$, $h=21$, $\Sigma_c=I$ and $\Sigma_{c'}=I/4$ the change from over- to understatement lies
+between $\gamma=12$ and $\gamma=25$.
 
 The lower bound is narrow in scope. It binds only estimators that never look at transition days. A
 Markov-switching model fitted to the whole series, or any procedure that integrates over exits, is outside
@@ -249,8 +277,8 @@ the other.
 
 \begin{proposition}[Extra gates]\label{prop:gate}
 Let a sound rule accept on the event $A$, and let $H$ be any additional screen, for instance on rank or
-spectral stability. On the covering event the screened rule makes no fewer errors than the original (both make
-none) and can only reject more true improvements.
+spectral stability. On the covering event neither the original rule nor the screened rule accepts a false claim, so the screen can only
+reject true improvements.
 \end{proposition}
 \begin{proof}
 $A\cap H\subseteq A$, and Theorem~\ref{thm:front}.
@@ -285,21 +313,24 @@ $h$ uses every observation.
 
 \section{The certificate}\label{sec:cert}
 
-Split the sample into a fitting part and an evaluation part. Choose $w$ on the first. On the second, subtract
+Split the sample into a fitting part and an evaluation part. Choose $w$ on the first. (The two parts are independent
+for independent returns and only approximately so under serial dependence.) On the second, subtract
 the sample mean from the returns and form the paired scores
 \[
 s_i=(v^\top \tilde Y_i)^2-(w^\top \tilde Y_i)^2,\qquad \tilde Y_i=Y_i-\bar Y .
 \]
 Their mean is the difference of the two sample variances and estimates the reduction $\ip{B}{\Sigma}$. The
 lower bound comes from a studentized circular-block bootstrap. The block length is four times the estimated
-integrated autocorrelation time of the scores, capped at one eighth of the sample. The certificate accepts
+integrated autocorrelation time of the scores \citep[initial positive sequence,][]{geyer1992practical}, at least two
+and at most one eighth of the sample. The certificate accepts
 when the bound exceeds a declared threshold, and otherwise the benchmark is held.
 
 Two published intervals are re-implemented for the same scores. H-CLUB \citep{fan2015risks} applied to a
 paired query with the sample covariance has the same point estimate; only the standard error differs. Robust
 H-CLUB \citep{fan2016robust} uses rank and quantile estimates of the covariance. The re-implementation uses
-Spearman's rather than Kendall's correlation, and neither was checked against the authors' code, so results
-against them should be read as indicative.
+Spearman's rather than Kendall's correlation and scales by the median absolute deviation with the Gaussian constant,
+which under heavy tails estimates a multiple of the variance; the tuned threshold absorbs a common factor. Neither
+method was checked against the authors' code, so results against them should be read as indicative.
 
 Decisions are scored with a declared loss. Let $\pi_0$ be the prior probability that a candidate brings no
 gain, and $\kappa$ the cost of accepting such a candidate relative to the cost of rejecting a real gain. The

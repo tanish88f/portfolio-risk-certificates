@@ -1,4 +1,4 @@
-\begin{thebibliography}{7}
+\begin{thebibliography}{11}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -18,6 +18,7 @@ Brian~H. Boyer, Michael~S. Gibson, and Mico Loretan.
 \newblock Pitfalls in tests for changes in correlations.
 \newblock \emph{International Finance Discussion Paper 597, Board of Governors
   of the Federal Reserve System}, 1999.
+\newblock First version 1997.
 
 \bibitem[Fan et~al.(2015)Fan, Liao, and Shi]{fan2015risks}
 Jianqing Fan, Yuan Liao, and Xiaofeng Shi.
@@ -41,12 +42,37 @@ Kristin~J. Forbes and Roberto Rigobon.
   2002.
 \newblock \doi{10.1111/0022-1082.00494}.
 
+\bibitem[Geyer(1992)]{geyer1992practical}
+Charles~J. Geyer.
+\newblock Practical {M}arkov chain {M}onte {C}arlo.
+\newblock \emph{Statistical Science}, 7\penalty0 (4):\penalty0 473--483, 1992.
+
 \bibitem[Goldfarb and Iyengar(2003)]{goldfarb2003robust}
 Donald Goldfarb and Garud Iyengar.
 \newblock Robust portfolio selection problems.
 \newblock \emph{Mathematics of Operations Research}, 28\penalty0 (1):\penalty0
   1--38, 2003.
 \newblock \doi{10.1287/moor.28.1.1.14260}.
+
+\bibitem[Ledoit and Wolf(2008)]{ledoit2008robust}
+Olivier Ledoit and Michael Wolf.
+\newblock Robust performance hypothesis testing with the {S}harpe ratio.
+\newblock \emph{Journal of Empirical Finance}, 15\penalty0 (5):\penalty0
+  850--859, 2008.
+\newblock \doi{10.1016/j.jempfin.2008.03.002}.
+
+\bibitem[Ledoit and Wolf(2011)]{ledoit2011variance}
+Olivier Ledoit and Michael Wolf.
+\newblock Robust performances hypothesis testing with the variance.
+\newblock \emph{Wilmott}, \penalty0 (55):\penalty0 86--89, 2011.
+\newblock \doi{10.1002/wilm.10036}.
+
+\bibitem[Smith and Winkler(2006)]{smith2006optimizer}
+James~E. Smith and Robert~L. Winkler.
+\newblock The optimizer's curse: Skepticism and postdecision surprise in
+  decision analysis.
+\newblock \emph{Management Science}, 52\penalty0 (3):\penalty0 311--322, 2006.
+\newblock \doi{10.1287/mnsc.1050.0451}.
 
 \bibitem[Thomas et~al.(2015)Thomas, Theocharous, and
   Ghavamzadeh]{thomas2015high}

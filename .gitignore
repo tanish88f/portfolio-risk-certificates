@@ -1,7 +1,6 @@
 __pycache__/
-.venv/
-venv/
 .pytest_cache/
+.venv/
 *.aux
 *.log
 *.out
@@ -10,6 +9,4 @@ venv/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
-build/
-dist/
-*.egg-info/
+.lake/

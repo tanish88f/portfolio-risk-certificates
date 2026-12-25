@@ -1,3 +1,0 @@
-n=80 p=40 replications=20000
-asset fixed in advance    91.7%  (s.e. 0.2)
-lowest-variance asset      6.7%  (s.e. 0.2)

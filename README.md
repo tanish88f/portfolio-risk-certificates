@@ -1,120 +1,78 @@
-# When may an optimizer claim it reduced risk?
+# When is diversification earned?
 
-An optimizer hands back a portfolio and says it has less variance than the benchmark. This project works
-out when that statement can be trusted, gives a test for it, and measures the test against a naive rule and
-two published methods. All evidence is simulated, so the truth is known in every experiment.
+A risk report says that an optimized portfolio has 10% less variance than its benchmark. How many days of
+returns does it take to believe this?
 
-![Three panels. a: one simulated sample of 40 identical assets with their 95% intervals; the one picked for its low estimate has an interval that ends below the truth. b: over 20,000 samples the lowest of 40 estimates sits far below that of an asset fixed in advance. c: coverage falls from 92% to 6.7% as the number of assets to choose from grows.](figures/selection.png)
+The claim says that the sum and the difference of the two portfolio returns are positively correlated. So for
+independent Gaussian days the classical correlation test is exact for it. When the two portfolios have
+correlation 0.9, accepting a true 10% reduction with probability 80%, at a 5% rate of false acceptance, takes
+**427 daily observations, and no rule can do it with fewer than 424**. At correlation 0.5 the numbers are
+1,674 and 1,670.
 
-**What choosing on the same data does to a 95% interval** (simulated).
+![Three panels. a: the number of observations needed rises steeply as the two portfolios become less alike and as the claimed reduction shrinks; at correlation 0.9 a 10% reduction needs 427 and at correlation 0.5 it needs 1,674. b: for Gaussian returns the correlation test is on the bound for every rule, and a count of days needs about 2.5 times as many observations. c: with Student t(5) returns the studentized mean of the paired scores is slower than in the Gaussian case and the sign count is nearly unchanged.](figures/principle.png)
 
-![Three panels. a: coverage of a nominal 95% interval for a fixed portfolio pair, between 76% and 94%. b: the certificate is far cheaper than the naive rule under persistence, heavy tails and mixed data. c: against two published intervals the differences are much smaller.](figures/summary.png)
+**a:** observations needed, against the correlation of the two portfolio returns. **b:** probability of
+accepting a true 10% reduction at correlation 0.9, with the bound for every rule. **c:** the same with
+Student t(5) returns.
 
-**a:** how often a 95% interval is right for a fixed portfolio pair. **b, c:** expected cost of the certificate minus that of each
-alternative, with 95% intervals. Left of zero the certificate is cheaper.
+The paper is [paper/main.pdf](paper/main.pdf), version 1.0, December 2026. It is a working paper and has not
+been peer reviewed. All evidence in it is simulated.
 
-**The certificate beats the naive rule when returns are persistent or heavy-tailed. Most of that gain is
-shared with H-CLUB, a method published in 2015.** Its own advantage is about 0.06 to 0.07 in cost, in two of
-the five cells.
-
-The paper is [paper/main.pdf](paper/main.pdf). It is a working paper and has not been peer reviewed.
-
-## The idea
-
-The claim "`w` is less risky than `v`" is one number,
-
-```
-gain = v'Σv − w'Σw = ⟨vv' − ww', Σ⟩,
-```
-
-so it can be checked for one pair of portfolios without estimating the whole covariance matrix well. The
-certificate has three steps:
-
-1. Choose `w` on one part of the data.
-2. On the other part, form the paired scores `(v'x)² − (w'x)²` and a block-bootstrap interval for their mean,
-   with the block length set by how persistent the scores are.
-3. Accept the claim only if the lower end of the interval clears a threshold. Otherwise hold the benchmark.
-
-## What is proved
-
-The proofs are short, and most are standard arguments applied to this one claim.
-
-| | Result |
-|---|---|
-| Theorem 1 | A covariance matrix can describe a family of strategies only if their risk is quadratic. Position-dependent stops break this. |
-| Theorem 2 | The claim is identified exactly when its query matrix is orthogonal to everything the data cannot distinguish. |
-| Theorem 4 | A covariance estimated only inside a market regime misses two terms of the risk of a position held through the regime's end. More data of the same kind does not help, and the sign of the error is not fixed. |
-| Theorem 5 | The lower-bound rule is the most permissive sound rule for a given confidence set. |
-| Theorem 6 | It stays sound after optimization and repeated use if the confidence set covers uniformly. |
-
-## What the simulations show
+## What the paper says
 
 | Question | Answer |
 |---|---|
-| Does choosing the portfolio on the same data break the interval? | Yes. Picking the lowest-variance asset of 40 leaves a nominal 95% interval covering 6.7% of the time. |
-| Does the certificate cover at 95%? | No. 80% to 94% depending on the data, for a fixed pair at n = 400. |
-| Is it better than a naive rule with a tuned threshold? | In persistent, heavy-tailed and mixed data, by 0.20 to 0.52 in expected cost. In easy data the difference is small. |
-| Is it better than H-CLUB? | By 0.070 with persistent data and 0.057 with mixed data. Not distinguishable elsewhere. |
-| When should you not use it? | When accepting a false claim costs less than about 20 times a missed one. The naive rule is then cheaper, by up to 41%. |
+| Is there an exact test? | Yes, for independent Gaussian returns: the Pitman–Morgan correlation test, with its power in closed form. No rule of the same size does much better, at any sample size. |
+| What if returns have heavy tails or volatility moves? | Counting the days on which the benchmark moved more than the candidate keeps its error rate for elliptical returns centred at zero, also when one volatility factor, independent of the day's shock, moves all assets from day to day. It takes about 2.5 times as many days. |
+| Can the data that chose the portfolio test it? | Not with an ordinary interval. After picking the lowest-variance asset of 40 on 80 observations, the usual 95% interval covers 6.9% of the time (an exact chi-square interval: 36.3%). |
+| Can a claim stay open however long you observe? | Yes, when the observations do not determine the covariance along the claim. |
+| Does an estimate from inside a market regime carry over? | Not when the position is held through the end of the regime, and the error can have either sign. |
 
-H-CLUB and Robust H-CLUB are re-implementations from the papers, not the authors' code.
+## Rules for an optimizer's candidate, in simulation
 
-## Run it
+At the cost of a false claim fixed in advance, and with each rule's threshold tuned on the true gains, a
+block-bootstrap lower bound beats a rule that uses the point
+estimate when returns are autocorrelated or Student-t distributed, but not when they are both, nor when they are
+Gaussian or GARCH. With returns that are both, the better of the two rules changes with the cost and with the
+share of bad candidates. The published interval H-CLUB does about as well in most cases. The 95% interval behind
+the bound, tried on a pair fixed in advance, covers only 80% to 94% of the time. Of four criteria fixed before the certificate was built, three
+failed; see [registration/](registration/). H-CLUB and Robust H-CLUB are re-implementations, not the authors'
+code.
+
+## Reproduce
 
 ```bash
-pip install -e ".[dev]"
-python -m pytest                              # about 15 seconds
-python examples/certify.py                    # certify one portfolio pair
-python scripts/verify_foundations_reconstruction.py
-python scripts/turn8_comparator_benchmark.py  # the main comparison, about 7 minutes
-python scripts/make_tables.py                 # rebuilds the paper's tables and figures from results/
+pip install -r requirements.txt
+python reproduce.py          # tables, figures and checks from the saved arrays, about two minutes
+python reproduce.py --slow   # first reruns the simulations, about twenty minutes
+python -m pytest -q tests
 ```
 
-## Where the numbers come from
+`reproduce.py` prints PASS or FAIL for each number it checks and exits with status 1 on any failure.
+There is no external data.
 
-| Script | Output | In the paper |
-|---|---|---|
-| `scripts/turn5_engine_benchmark.py` | `results/turn5.txt` | Fig. 1(a), coverage |
-| `scripts/turn8_comparator_benchmark.py` | `results/turn8.txt` | Fig. 1(b, c) and Table 1, the comparison |
-| `scripts/turn7_sweep_and_decompose.py` | `results/turn7.txt` | Table 2, persistence and tails |
-| `scripts/loss_function_settlement.py` | `results/loss.txt` | Fig. 2, when not to use it |
-| `scripts/optimizers_curse.py` | `results/optimizers_curse.txt` | Fig. 1(a), selection |
-
-The scripts are named after the rounds of the project. Several earlier conclusions were wrong and were
-replaced; [docs/CLAIM_REGISTER.md](docs/CLAIM_REGISTER.md) lists every claim with its current status, and the
-round records in `docs/` keep the failed ones.
-
-## Limits
-
-- No market data was used. [docs/EMPIRICAL_PROTOCOL.md](docs/EMPIRICAL_PROTOCOL.md) is a superseded draft and
-  has not been run.
-- The interval has no finite-sample guarantee under dependence, and it under-covers.
-- Splitting the sample costs data. A useful set that covers uniformly over the optimizer's choices would
-  avoid that. I do not have one.
-
-This is research on a statistical method. It is not investment advice.
-
-## What's here
+## Files
 
 ```
-paper/      the paper and its LaTeX source
-src/p6tpt/  the package: certificates, comparators, query geometry, audit records
-scripts/    one script per simulation study
-results/    their saved output
-tests/      software tests and numerical checks
-docs/       theory notes, claim register, round records
-schemas/    JSON schemas for the audit records
-examples/   small runnable examples
+paper/          the paper and its LaTeX source
+analysis/       certificates, simulated markets, decision costs, exact formulas, figures
+results/        saved simulation arrays and reference values
+reproduce.py    rebuilds the tables and figures and checks the numbers
+tests/          tests of the theorems and of the saved results
+lean/           Lean 4 proofs of the algebraic core, with a map to the statements
+registration/   the first test plan and its outcomes, unchanged
+figures/        the figure shown above
 ```
 
-To cite the paper: Singh, T. (2026). *When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction*. Preprint.
+## Licence and citation
+
+Code: [MIT](LICENSE). Paper and figures: © 2026 Tanish Singh, [CC BY 4.0](paper/LICENSE.md).
+
+Singh, T. (2026). *When Is Diversification Earned? Identification and Selection-Valid Certification of
+Portfolio Risk Reduction.* Working paper, version 1.0.
 https://github.com/tanish88f/portfolio-risk-certificates
 
-DOIs are reserved for the paper (10.6084/m9.figshare.35468968) and the code (10.6084/m9.figshare.35468977). They are not active yet,
-so please cite this repository for now. See also
-[CITATION.cff](CITATION.cff).
+DOIs are reserved for the paper (10.6084/m9.figshare.35468968) and the code (10.6084/m9.figshare.35468977).
+They are not active yet, so please cite this repository. See [CITATION.cff](CITATION.cff).
 
----
-
-© 2026 Tanish Singh · Iowa State University · Code released under the [MIT License](LICENSE). The paper and its
-figures are © Tanish Singh, available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+This is research on a statistical method. It is not investment advice.

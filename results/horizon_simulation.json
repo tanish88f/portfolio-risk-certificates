@@ -1,0 +1,134 @@
+{
+ "gauss": {
+  "claim": {
+   "100": {
+    "test": 0.3221,
+    "studentised": 0.3205,
+    "sign": 0.1727
+   },
+   "200": {
+    "test": 0.5254,
+    "studentised": 0.5193,
+    "sign": 0.2515
+   },
+   "427": {
+    "test": 0.8044,
+    "studentised": 0.8037,
+    "sign": 0.476
+   },
+   "700": {
+    "test": 0.9391,
+    "studentised": 0.9377,
+    "sign": 0.6204
+   },
+   "1000": {
+    "test": 0.9846,
+    "studentised": 0.9848,
+    "sign": 0.7737
+   },
+   "1400": {
+    "test": 0.9981,
+    "studentised": 0.9981,
+    "sign": 0.8788
+   }
+  },
+  "boundary": {
+   "100": {
+    "test": 0.0479,
+    "studentised": 0.0487,
+    "sign": 0.042
+   },
+   "200": {
+    "test": 0.0468,
+    "studentised": 0.046,
+    "sign": 0.0375
+   },
+   "427": {
+    "test": 0.0533,
+    "studentised": 0.0532,
+    "sign": 0.0533
+   },
+   "700": {
+    "test": 0.0499,
+    "studentised": 0.0502,
+    "sign": 0.0515
+   },
+   "1000": {
+    "test": 0.051,
+    "studentised": 0.0516,
+    "sign": 0.049
+   },
+   "1400": {
+    "test": 0.0538,
+    "studentised": 0.0525,
+    "sign": 0.0476
+   }
+  }
+ },
+ "t5": {
+  "claim": {
+   "100": {
+    "test": 0.3659,
+    "studentised": 0.2285,
+    "sign": 0.1719
+   },
+   "200": {
+    "test": 0.5175,
+    "studentised": 0.3506,
+    "sign": 0.249
+   },
+   "427": {
+    "test": 0.7122,
+    "studentised": 0.5397,
+    "sign": 0.4608
+   },
+   "700": {
+    "test": 0.8473,
+    "studentised": 0.7087,
+    "sign": 0.6316
+   },
+   "1000": {
+    "test": 0.9157,
+    "studentised": 0.8129,
+    "sign": 0.775
+   },
+   "1400": {
+    "test": 0.9667,
+    "studentised": 0.8946,
+    "sign": 0.8739
+   }
+  },
+  "boundary": {
+   "100": {
+    "test": 0.1113,
+    "studentised": 0.0445,
+    "sign": 0.0445
+   },
+   "200": {
+    "test": 0.1331,
+    "studentised": 0.0474,
+    "sign": 0.0405
+   },
+   "427": {
+    "test": 0.1389,
+    "studentised": 0.0486,
+    "sign": 0.0537
+   },
+   "700": {
+    "test": 0.1415,
+    "studentised": 0.0481,
+    "sign": 0.0468
+   },
+   "1000": {
+    "test": 0.1441,
+    "studentised": 0.0499,
+    "sign": 0.0471
+   },
+   "1400": {
+    "test": 0.1393,
+    "studentised": 0.0472,
+    "sign": 0.0454
+   }
+  }
+ }
+}

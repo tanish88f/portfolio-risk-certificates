@@ -1,7 +1,9 @@
-\begin{tabular}{lccc}\toprule
- & Certificate & Naive & Advantage\\\midrule
-Neither & 0.011 & 0.019 & 0.008\\
-Persistence, $\phi=0.90$ & 0.476 & 0.744 & 0.268\\
-Heavy tails, $t(3)$ & 0.263 & 0.666 & 0.403\\
-Both & 0.512 & 1.383 & 0.870\\
+\begin{tabular}{@{}lccc@{}}\toprule
+ & Certificate & Naive & Naive minus certificate\\\midrule
+Neither & 0.028 & 0.028 & $+0.000$ $[-0.018,\,+0.028]$\\
+Persistent & 0.471 & 0.561 & $+0.090$ $[+0.072,\,+0.153]$\\
+Heavy tails & 0.275 & 0.585 & $+0.310$ $[+0.301,\,+0.392]$\\
+Both & 0.536 & 0.512 & $-0.023$ $[-0.043,\,+0.029]$\\
+\midrule
+\multicolumn{3}{@{}l}{Interaction} & $-0.423$ $[-0.529,\,-0.386]$\\
 \bottomrule\end{tabular}

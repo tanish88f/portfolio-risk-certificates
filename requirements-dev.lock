@@ -1,8 +1,0 @@
-# Reproducibility lock for the validated Python 3.13 environment.
-# Regenerate and re-run every null/coverage test before changing these pins.
-numpy==2.2.6
-scipy==1.16.1
-pytest==9.0.3
-jsonschema==4.25.1
-setuptools==80.9.0
-build==1.5.0

@@ -1,433 +1,548 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage{twocolumn}
+\usepackage{balance}
 \newcommand{\paperdoi}{10.6084/m9.figshare.35468968}
-\DeclareMathOperator{\osc}{osc}
-\DeclareMathOperator{\TV}{TV}
 \newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
 \hypersetup{pdftitle={When Is Diversification Earned? Identification and Selection-Valid Certification of Portfolio Risk Reduction},pdfauthor={Tanish Singh}}
 
 \title{When Is Diversification Earned?\\ Identification and Selection-Valid Certification\\ of Portfolio Risk Reduction}
 \author{Tanish Singh}
 \affiliation{Iowa State University\\[3pt]{\normalsize ORCID: \href{https://orcid.org/0009-0004-4755-6169}{0009-0004-4755-6169}\quad \href{mailto:tanish48@proton.me}{tanish48@proton.me}}}
-\date{Working paper, version 0.3, December 2026}
+\date{Working paper, version 1.0, December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-An optimizer returns a portfolio together with an estimate of how much risk it removes relative to a
-benchmark. This paper asks when that estimate may be reported as a fact. The claimed reduction is a linear
-functional of the covariance matrix, so it can be checked for one pair of portfolios at a time, without
-estimating the whole matrix well. The reduction is identified exactly
-when its query matrix is orthogonal to the span of the covariance differences the data cannot distinguish.
-If the data come from inside a market regime and the position is held through its end, no sample size removes the error,
-and I give its two terms. A lower-bound rule is the
-most permissive rule that is sound for a given confidence set, and it stays sound after optimization if
-the set covers uniformly. Simulations show what goes wrong otherwise: choosing the lowest-variance asset out
-of 40 and attaching an ordinary 95\% interval gives coverage of about 7\%. A paired certificate with an adaptive
-block length is compared with re-implementations of two published intervals. It costs less than the first of them by about 0.06 to 0.07
-when returns are persistent or mixed, and is not significantly worse than either anywhere. Most of its advantage over a naive
-rule is shared with them, its nominal 95\% interval covers only 80\% to 94\%, and at even odds it is
-the wrong tool when a false claim costs less than about twenty times a missed one. All evidence is simulated.
+A risk report says that an optimized portfolio has 10\% less variance than its benchmark. This paper asks how many
+days of returns justify believing it. The claim says that the sum and
+difference of the two portfolio returns are positively correlated, so for independent Gaussian returns the classical
+correlation test is exact, and at a 5\% false-acceptance rate no rule does much better. For portfolios with correlation
+0.9, accepting a true 10\% reduction with probability 80\% takes 427 days, and no rule can do it with fewer than 424; at
+correlation 0.5 the numbers are 1,674 and 1,670. Counting the days on which the benchmark moved more than the candidate
+stays valid for centred elliptical returns, however heavy-tailed, with a common volatility independent of the
+day's shock, at about 2.5 times the days. An ordinary 95\% interval fails on the data that chose the portfolio: after picking the
+lowest-variance asset of 40 on 80 observations, it covers the truth in 6.9\% of samples. It also states when more of the same data cannot settle a claim, and how a
+claim estimated inside a regime can fail while held. In simulations of optimizer-chosen portfolios, at the
+pre-set cost of a false claim and with thresholds tuned on the true gains, a bootstrap lower bound beats the point estimate with autocorrelated or
+Student-$t$ returns but not with both together, nor with Gaussian or GARCH returns; its 95\% interval, for a fixed
+pair, covers only 80\% to 94\%. All evidence is simulated.
 \end{abstract}
 \begin{keywords}
-portfolio risk; diversification; identification; confidence sets; inference after selection; block bootstrap; simulation
+portfolio risk; diversification; sample size; correlation test; inference after selection; identification; simulation
 \end{keywords}
 \jel{C12; C58; G11}
 
 \section{Introduction}
 
-A risk report says that an optimized portfolio has 12\% less variance than its benchmark. The number was
-computed from the same returns that chose the portfolio, for a horizon that may not match the holding period,
-and often inside a market regime that may end before the position does. Each of these can make the statement
-false, and collecting more data of the same kind repairs only some of them.
+A risk report says that an optimized portfolio has 10\% less variance than its benchmark. How many days of returns
+does it take to believe this?
 
-This paper sets out what must hold for such a claim to be true, and tests a rule for accepting it.
+The claim compares $v^\top\Sigma v$ with $w^\top\Sigma w$, where $v$ is the benchmark, $w$ the candidate and
+$\Sigma$ the covariance matrix of the asset returns $Y$. The difference of the two is the covariance of the sum
+$(v+w)^\top Y$ with the difference $(v-w)^\top Y$ of the two portfolio returns. So the reduction is positive exactly
+when these two are positively correlated, and believing the claim means rejecting a correlation that is zero or
+negative. That correlation is small. If the two portfolio returns have correlation 0.9, a 10\% reduction is a
+sum--difference correlation of 0.12, and at correlation 0.5 it is 0.06. For independent Gaussian days, accepting it with probability 80\%
+while accepting a false claim at most 5\% of the time takes 427 days, about 1.7 years of daily data. With a portfolio
+correlation of 0.5 it takes 1,674 days, more than six years. Fig.~\ref{fig:principle} gives the whole map.
 
-\paragraph{The answer in brief.}
-Take 40 assets that all have variance one, observe 80 returns, and pick the asset that looks safest. The usual
-95\% interval for its variance contains the truth in about 7\% of samples, although for an asset named in advance it
-does so in 92\%. The number is wrong because the data were used twice. So the claim has to be tested on data that
-did not choose the portfolio, and even then it can fail: the data may not determine the claimed reduction at all, or
-the regime in which they were collected may end while the position is held.
-
-\paragraph{What is proved.}
-The claim is one linear functional of the covariance matrix, and Theorem~\ref{thm:annih} says which functionals the data can
-determine. If only a block of the covariance matrix is known, a claim about two portfolios is determined only if both
-stay inside that block, apart from the trivial case $w=\pm v$ (Corollary~\ref{cor:block}). Theorem~\ref{thm:stay}
-decomposes the error made when a covariance estimated within a regime is used for a position that is held through the
-regime's end. The error has two terms, and its sign is not fixed. Theorems~\ref{thm:front} and~\ref{thm:uniform} say
-which acceptance rule is the most permissive sound one, and when it survives an optimizer. The proofs are short and
-mostly standard. The value is in having the conditions stated for one decision.
-
-\paragraph{What the simulations show.}
-Fig.~\ref{fig:summary} gives the main results. Selection on the same data destroys an ordinary interval (Fig.~\ref{fig:selection}). A certificate based on
-a separate sample beats a naive rule clearly when returns are persistent or heavy-tailed. Most of that gain is shared with
-published intervals. And the certificate is not free: when false claims are cheap, the naive rule is the better one (Fig.~\ref{fig:boundary}).
-
-\paragraph{Related work.}
-\citet{fan2015risks} give high-confidence bounds for the
-variance of large portfolios, and \citet{fan2016robust} extend them to heavy tails and dependence, with a
-data-splitting result for random weights. A studentized time-series bootstrap test for the difference between the
-variances of two strategies is due to \citet{ledoit2011variance}, building on \citet{ledoit2008robust}; the interval
-used here is of that kind. The upward bias of a value chosen for looking best is the optimizer's curse of
-\citet{smith2006optimizer}, and inference after picking a winner is treated by \citet{andrews2024inference}. Robust
-optimization over confidence regions goes back at least to \citet{goldfarb2003robust}, and high-confidence policy
-improvement is studied by \citet{thomas2015high}. This paper does not propose a new interval or a new principle to
-compete with these. It states the conditions under which one portfolio claim may be accepted and measures the price of
-accepting it that way.
-
-Several stronger claims were made in earlier drafts of this project and then refuted by its own tests. The
-repository keeps the record of each one. Section~\ref{sec:limits} lists those a reader is most likely to
-assume.
+These counts are for the best case. They assume returns that did not choose the portfolio, because an ordinary
+interval fails badly after a choice (Section~\ref{sec:select}). The data must determine the covariance along
+the claim; if they do not, no number of days helps (Section~\ref{sec:ident}). And the covariance must be the one that
+holds while the position is held, which fails when it is estimated inside a regime that may end
+(Section~\ref{sec:regime}). Section~\ref{sec:sim} then compares rules for accepting the candidate that an optimizer
+returns. Table~\ref{tab:known} says which statements are new.
 
 \begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figs/summary.pdf}
-\caption{A fixed query and the decisions built on it, all simulated. (a) Coverage of nominal 95\% intervals for a portfolio pair fixed in advance, at $n=400$
-(300 replications), with a kernel standard error and with the block bootstrap. (b, c) Expected cost of the certificate minus that of each alternative, with 95\% intervals,
-for a prior of one half and a false claim that costs 20 missed gains. Left of zero (shaded) the certificate is cheaper.}
-\label{fig:summary}
+\includegraphics[width=\textwidth]{figs/principle.pdf}
+\caption{The observations a claim needs. (a) Smallest number of independent Gaussian observations at which the test of
+Theorem~\ref{thm:test}, at level 5\%, accepts a true reduction of 5\%, 10\% or 20\% with probability at least 80\%,
+against the correlation of the two portfolio returns. Dotted lines mark one and ten years of daily data.
+(b) Probability of accepting a true 10\% reduction at portfolio correlation 0.9: the exact power of the correlation
+test (solid) and the ceiling of Theorem~\ref{thm:ceiling} for every rule (dashed), which nearly coincide, and the sign
+count of Theorem~\ref{thm:sign}. Dots are simulated. (c) The same claim with Student $t(5)$ returns: the studentized
+mean of the paired scores (simulated) and the sign count. The dashed curve repeats the Gaussian case.}
+\label{fig:principle}
 \end{figure*}
 
-\section{The claim is a linear functional of the covariance matrix}\label{sec:setup}
+\begin{table*}[t]\centering\small
+\caption{The main statements, and what was known before them.}\label{tab:known}
+\begin{tabular}{@{}p{0.31\textwidth}p{0.34\textwidth}p{0.29\textwidth}@{}}\toprule
+Statement & Known before & Here\\\midrule
+The claim is a sum--difference correlation (Section~\ref{sec:claim}) & Used to compare two variances since
+\citet{pitman1939} and \citet{morgan1939} & The same identity for a claim about two portfolios\\
+Exact test and its power (Theorem~\ref{thm:test}) & The test, its power and its optimality are classical &
+Observations needed for a claimed reduction\\
+No rule does much better (Theorem~\ref{thm:ceiling}) & The limit, from local asymptotic normality
+\citep{vandervaart1998} & A ceiling for every rule at every sample size\\
+Sign count (Theorem~\ref{thm:sign}) & Sheppard's formula for elliptical pairs \citep{sheppard1899,cambanis1981} &
+Exact level for the claim under a common volatility factor\\
+Coverage after a choice (Proposition~\ref{prop:selection}) & The optimizer's curse \citep{smith2006optimizer} &
+Closed form for equal independent assets\\
+Claims from a known block (Theorem~\ref{thm:block}) & Elementary matrix completion & Which portfolio claims are
+identified\\
+Holding through a regime's end (Theorem~\ref{thm:regime}) & Conditioning changes correlations
+\citep{boyer1999pitfalls,forbes2002no} & A two-term decomposition and a lower bound\\
+\bottomrule\end{tabular}
+\end{table*}
 
-Let $Y\in\R^p$ be the vector of asset payoffs over the holding period, with finite second moments and
-covariance $\Sigma$. A portfolio $w$ earns $w^\top Y$. Its risk reduction relative to a benchmark $v$ is
+\paragraph{Related work.} The number of observations needed before a performance figure can be believed has been asked
+for the Sharpe ratio \citep{bailey2012}. Tests for equal variances from paired data go back to \citet{pitman1939} and
+\citet{morgan1939}, with rank and studentized versions by \citet{mcculloch1987} and \citet{grambsch1994}. For portfolio
+variances, \citet{ledoit2011variance} give a studentized time-series bootstrap, building on \citet{ledoit2008robust},
+and \citet{fan2015risks,fan2016robust} give high-confidence bounds for large portfolios, including a data-splitting
+result for data-driven weights. The bias of a value chosen for looking best is the optimizer's curse
+\citep{smith2006optimizer}; inference after picking a winner is treated by \citet{andrews2024inference}, robust
+optimization over confidence regions by \citet{goldfarb2003robust}, and high-confidence policy improvement by
+\citet{thomas2015high}.
+
+\section{The claim is one correlation}\label{sec:claim}
+
+Let $Y\in\R^p$ be the asset returns over one period, with mean $\mu$ and covariance $\Sigma$. A portfolio $w$ earns
+$w^\top Y$. Its variance reduction against the benchmark $v$ is
 \begin{equation}\label{eq:gain}
-G_\Sigma(w;v)=v^\top\Sigma v-w^\top\Sigma w=\ip{B}{\Sigma},\qquad B=vv^\top-ww^\top,
+G=v^\top\Sigma v-w^\top\Sigma w=\ip{B}{\Sigma},\qquad B=vv^\top-ww^\top ,
 \end{equation}
-where $\ip{A}{C}=\tr(A^\top C)$. The matrix $B$ is the \emph{query}. It has rank at most two whatever the
-number of assets. In coordinates that weight off-diagonal entries by $\sqrt2$ (the map svec), the same
-quantity is an ordinary inner product of vectors.
+where $\ip{A}{C}=\tr(A^\top C)$, and $g=G/v^\top\Sigma v$ is the reduction as a share of the benchmark variance. Put
+$U=(v+w)^\top Y$ and $V=(v-w)^\top Y$, so that $(v^\top y)^2-(w^\top y)^2$ is the product of the values of
+$(v+w)^\top y$ and $(v-w)^\top y$. With $\sigma_v^2=v^\top\Sigma v$, $\sigma_w^2=w^\top\Sigma w$ and
+$r=\Corr(v^\top Y,w^\top Y)$,
+\begin{equation}\label{eq:rho}
+\begin{gathered}
+G=\Cov(U,V),\qquad \rho=\Corr(U,V)=\frac{G}{\sqrt{G^2+4\sigma_v^2\sigma_w^2(1-r^2)}},\\
+\rho^2=\frac{g^2}{g^2+4(1-g)(1-r^2)} .
+\end{gathered}
+\end{equation}
+The first identity holds because the cross terms cancel, the second because
+$\Var U\,\Var V=(\sigma_v^2+\sigma_w^2)^2-4r^2\sigma_v^2\sigma_w^2$. Throughout, $|r|<1$. So the claim that $w$ has
+less variance than $v$ is the claim $\rho>0$, and the size of that correlation depends on the reduction $g$ and on how
+closely the two portfolios move together.
 
-Two consequences matter. First, a fixed query can be estimated well when the full matrix cannot. If
-$\Sigma=I_p$ and $w=\mathbf 1/p$, the variance of the equally weighted portfolio is estimated from the scalar
-series $(w^\top Y_i)^2$ with relative standard error of order $\sqrt{2/n}$, whatever $p$ is. Second,
-\eqref{eq:gain} should be estimated as one paired quantity, because errors common to both legs cancel.
+The identity presumes that every portfolio earns $w^\top Y$ for one common $Y$. A stop that depends on the size of the
+position breaks it: the risk of such a policy is not a quadratic form in $w$, and no covariance matrix represents it
+unless the stopped payoff is itself treated as an asset.
 
-The functional form \eqref{eq:gain} is itself an assumption about the strategy.
+\section{How many observations a claim needs}\label{sec:horizon}
 
-\begin{theorem}[Boundary of the quadratic form]\label{thm:quad}
-If every candidate's payoff is $w^\top Y$ for one common $Y$ with finite second moments, then
-$R(w)=\Var(w^\top Y)$ satisfies $R(cw)=c^2R(w)$ and $R(w+u)+R(w-u)=2R(w)+2R(u)$. If a family of policies
-violates either identity, no covariance matrix represents its risk.
+In this section $Y_1,\dots,Y_n$ are returns that played no part in choosing $v$ or $w$, and $\delta$ bounds the
+probability of accepting a false claim.
+
+\begin{theorem}[An exact test of the claim]\label{thm:test}
+Let $Y_1,\dots,Y_n$, $n\ge3$, be independent $N_p(\mu,\Sigma)$ with $\mu$ and $\Sigma$ unknown and $\Sigma$ positive
+definite, and let $v,w$ be linearly independent. Let $R$ be the sample correlation of the pairs $(U_i,V_i)$, and accept
+the claim when $T=R\sqrt{n-2}/\sqrt{1-R^2}$ exceeds $t_{n-2,1-\delta}$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $G\le0$ the claim is accepted with probability at most $\delta$, and with probability $\delta$ if $G=0$.
+\item Among the rules that accept with probability at most $\delta$ when $G\le0$ and at least $\delta$ when $G>0$,
+this one accepts with the largest probability at every $(\mu,\Sigma)$ with $G>0$.
+\item That probability is $\pi_n(\rho)=\E\,\Prob\bigl\{t'_{n-2}\bigl(\rho\sqrt{W/(1-\rho^2)}\bigr)>t_{n-2,1-\delta}\bigr\}$,
+with $W\sim\chi^2_{n-1}$ and $t'_k(\lambda)$ a noncentral $t$ variable.
+\end{enumerate}
 \end{theorem}
 \begin{proof}
-$R(w)=w^\top\Sigma w$ by bilinearity of covariance, and every quadratic form satisfies both identities. The
-second statement is the contrapositive.
+$G\le0$ exactly when $\rho\le0$, and the pairs $(U_i,V_i)$ are a bivariate normal sample. For that problem the test on
+$R$ is the test of Pitman and Morgan, exact and uniformly most powerful unbiased
+\citep[Ch.~5]{lehmann2022testing}. A rule may use all $p$ coordinates. Write the law of $Y$ as the law of $(U,V)$ times
+the law of the other coordinates given $(U,V)$; the two sets of parameters vary freely, and when the second is fixed
+$(U,V)$ is sufficient, so a rule can be replaced by its conditional expectation given $(U,V)$ without changing any
+acceptance probability. For (c), $T$ is the $t$ statistic of the slope of $V$ on $U$. Given $U_1,\dots,U_n$ it is
+noncentral $t$ with $n-2$ degrees of freedom and noncentrality $\rho\sqrt{W/(1-\rho^2)}$, where
+$W=\sum_i(U_i-\bar U)^2/\Var U$.
 \end{proof}
 
-A stop that depends on the position size breaks it. Let $X\sim N(0,1)$ and
-$Z(w)=wX\,\mathbf 1\{|wX|\le 1\}$. Then $R(w)=w^2\Var(X\mathbf 1\{|X|\le 1/|w|\})$, which is not
-two-homogeneous. No covariance estimate can certify the risk of that policy unless the stopped payoff itself
-is treated as the asset.
-
-\section{What the data can identify}\label{sec:ident}
-
-Let $\mathcal I$ be the set of covariance matrices consistent with the law of everything observed. Write
-$\mathcal N=\operatorname{span}\{\Sigma_1-\Sigma_0:\Sigma_0,\Sigma_1\in\mathcal I\}$ and
-$\osc(H)=\sup_{\Sigma_0,\Sigma_1\in\mathcal I}|\ip{H}{\Sigma_1-\Sigma_0}|$.
-
-\begin{theorem}[Identified queries]\label{thm:annih}
-The query $\ip{H}{\Sigma}$ takes one value on $\mathcal I$ if and only if $H\in\mathcal N^\perp$. If its range
-on $\mathcal I$ is bounded, the smallest worst-case absolute error of any single reported number is
-$\tfrac12\osc(H)$, attained by the midpoint of the range.
-\end{theorem}
-\begin{proof}
-The query is constant on $\mathcal I$ exactly when $\ip{H}{\Sigma_1-\Sigma_0}=0$ for every pair, which is
-orthogonality to the span. For a range with infimum $a$ and supremum $b$, a report $z$ has worst-case error
-$\max(|z-a|,|z-b|)\ge(b-a)/2$, with equality at the midpoint.
-\end{proof}
-
-So the support of the data is a set of \emph{queries}, not a set of asset directions or a number of
-principal components. The usual practice of asking whether a portfolio lies in the span of the stable
-components corresponds to a very pessimistic $\mathcal I$.
-
-\begin{corollary}[Only one block is known]\label{cor:block}
-Let $P$ be an orthogonal projector, $Q=I-P$, and suppose the data determine $P\Sigma P=S$ and nothing else,
-so $\mathcal I=\{\Sigma\succeq0:P\Sigma P=S\}$. If $Qw=0$, the variance $w^\top\Sigma w$ is identified. If
-$Qw\neq0$, its supremum over $\mathcal I$ is $+\infty$. If moreover $S$ is positive definite on the range of $P$,
-the reduction $\ip{B}{\Sigma}$ is identified exactly when $w=\pm v$ or $Qv=Qw=0$, and otherwise it is unbounded over
-$\mathcal I$. The squared Frobenius share of $ww^\top$ outside the known block is
-\begin{equation}\label{eq:psi}
-\psi=1-\frac{\|Pww^\top P\|_F^2}{\|ww^\top\|_F^2}=2\phi-\phi^2,\qquad \phi=\frac{\|Qw\|^2}{\|w\|^2}.
-\end{equation}
-\end{corollary}
-\begin{proof}
-If $Qw=0$ then $w^\top\Sigma w=w^\top Sw$. Otherwise put $q=Qw/\|Qw\|$ and $\Sigma_\lambda=S+\lambda qq^\top$,
-which is positive semidefinite, has the same $P$-block, and has $w^\top\Sigma_\lambda w=w^\top
-Sw+\lambda\|Qw\|^2$. For the reduction, positive definiteness of $S$ allows any small symmetric change $M$ with
-$PMP=0$ at a point of $\mathcal I$, so $\mathcal N$ consists of all such $M$ and Theorem~\ref{thm:annih} requires
-$B=PBP$, that is $QB=0$, that is $(Qv)v^\top=(Qw)w^\top$. If $v$ and $w$ are independent this forces $Qv=Qw=0$; if
-they are proportional it gives $w=\pm v$ or $Qv=Qw=0$. When $B\ne PBP$, work in blocks on the ranges of $P$ and
-$Q$ and take $\Sigma$ with cross block $C$ and lower block $D\succeq C^\top S^{-1}C$. If $QBQ\ne0$, put $C=0$ and let
-$D$ grow along an eigenvector of $QBQ$ with a nonzero eigenvalue. If $QBQ=0$, put $C=tPBQ$ and
-$D=C^\top S^{-1}C$; the reduction is then linear in $t$. For \eqref{eq:psi}, $\|ww^\top\|_F=\|w\|^2$ and $\|Pww^\top P\|_F=\|Pw\|^2=(1-\phi)\|w\|^2$.
-\end{proof}
-
-So pairing gives no help with identification. Two portfolios with the same loading on the unknown block still have an
-unidentified difference, through the covariances between that loading and the known block. Pairing helps estimation
-only.
-
-The share $\psi$ is a geometric quantity, not a share of risk. Any restriction on the unknown block, such as a
-factor model or a direct look at the portfolio's own return series, shrinks $\mathcal I$, and the infinite
-bound disappears. The portfolio in the $\Sigma=I_p$ example above can have $\phi$ close to one for a given
-low-rank projector while its variance is easy to estimate. A low $\phi$ is no guarantee either: a direction
-may be known exactly while its variance is not.
-
-\begin{theorem}[Estimating one target from another experiment]\label{thm:twopoint}
-Let two models produce observation laws $Q_0,Q_1$ and target values $\theta_0,\theta_1$ with
-$\Delta=|\theta_1-\theta_0|$. For every estimator $T$,
+\begin{theorem}[No rule does much better]\label{thm:ceiling}
+In the setting of Theorem~\ref{thm:test}, let a rule, possibly randomized, accept with probability at most $\delta$
+whenever $G=0$. At every $(\mu,\Sigma)$ with $\rho>0$ it accepts with probability at most
 \[
-\max_{i\in\{0,1\}}\E_i|T-\theta_i|\ \ge\ \frac{\Delta}{2}\bigl(1-\TV(Q_0,Q_1)\bigr).
+\beta^*_n(\rho)=\Prob\{(1+\rho)A-(1-\rho)C>(1-\rho^2)\,q_n\},
 \]
-If $Q_0=Q_1$, any interval that covers $\theta_i$ with probability at least $1-\alpha$ under each model has
-length at least $\Delta$ with probability at least $1-2\alpha$.
+where $A,C$ are independent $\chi^2_n$ variables and $q_n$ is the $(1-\delta)$ quantile of $A-C$. Consequently:
+\begin{enumerate}[label=(\alph*),nosep]
+\item if it accepts with probability $\beta>\delta$, then $n\ge2\,\mathrm{kl}(\delta,\beta)/\log\{1/(1-\rho^2)\}$,
+where $\mathrm{kl}(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$;
+\item if $n\to\infty$ and $\sqrt n\,\rho\to h>0$, then $\beta^*_n(\rho)$ and $\pi_n(\rho)$ both tend to
+$\Phi(h-z_{1-\delta})$.
+\end{enumerate}
 \end{theorem}
 \begin{proof}
-With densities $q_0,q_1$, $\E_0|T-\theta_0|+\E_1|T-\theta_1|\ge\int\min(q_0,q_1)(|T-\theta_0|+|T-\theta_1|)
-\ge\Delta(1-\TV(Q_0,Q_1))$, and the larger expectation is at least half the sum. If $Q_0=Q_1$, the interval
-contains both values with probability at least $1-2\alpha$ by the union bound, and is then at least $\Delta$
-long.
+Fix $(\mu,\Sigma)$ with $\rho>0$, put $\alpha^2=\Var U$, $\gamma^2=\Var V$ and $t=2\rho/\{\alpha\gamma(1-\rho^2)\}$,
+and define $\Sigma_0$ by $\Sigma_0^{-1}=\Sigma^{-1}+tB$. Since $y^\top By$ is the product of $(v+w)^\top y$ and
+$(v-w)^\top y$, this changes the precision matrix in the directions of $(U,V)$ only: under $N_p(\mu,\Sigma_0)$ the pair
+is uncorrelated with variances $\alpha^2(1-\rho^2)$ and $\gamma^2(1-\rho^2)$, and the other coordinates keep their
+conditional law. So $\Sigma_0$ has $G=0$, and the rule accepts there with probability at most $\delta$. The log
+likelihood ratio of $\Sigma$ against $\Sigma_0$ is a constant plus $\frac t2\sum_i(Y_i-\mu)^\top B(Y_i-\mu)$, so by the
+Neyman--Pearson lemma no rule of that size has more power than the one that rejects for a large value of the sum of the
+products of the centred $U_i$ and $V_i$. One such product is distributed as $\alpha\gamma\{(1+\rho)a-(1-\rho)c\}/2$
+under $\Sigma$ and as $\alpha\gamma(1-\rho^2)(a-c)/2$ under $\Sigma_0$, with $a,c$ independent $\chi^2_1$; this gives
+$\beta_n^*$. For (a), the Kullback--Leibler divergence of the sample law at $\Sigma_0$ from that at $\Sigma$ is
+$-\frac n2\log(1-\rho^2)$, and it is at least $\mathrm{kl}$ of the two acceptance probabilities. For (b),
+$(A-C)/(2\sqrt n)$ is asymptotically standard normal and $(A+C)/(2n)\to1$, and $\sqrt n\,R$ is asymptotically
+$N(h,1)$.
 \end{proof}
 
-This is the standard two-point argument. The next section applies it to a common practice.
+The common limit is the bound of local asymptotic normality: at a boundary matrix $\Sigma_0$ and along the
+alternatives $\Sigma_0+H/\sqrt n$, no sequence of level $\delta$ tests of $\ip{B}{\Sigma}\le0$ has limiting power
+above $\Phi\bigl(\ip{B}{H}/\sqrt{2\tr(B\Sigma_0B\Sigma_0)}-z_{1-\delta}\bigr)$ \citep[Theorem~15.4]{vandervaart1998}, and
+$2\tr(B\Sigma_0B\Sigma_0)$ is the variance of $UV$ for centred returns at $\Sigma_0$. Theorem~\ref{thm:ceiling} is a
+statement of the same kind at every $n$. To first order the observations needed for power $\beta$ number
+$(z_{1-\delta}+z_\beta)^2/\rho^2$, which is $6.18/\rho^2$ at $\delta=0.05$ and $\beta=0.8$. Table~\ref{tab:days} gives
+exact values. Without independence or normality neither theorem holds as stated, and the next statements show what
+remains.
 
-\section{Covariances estimated inside a regime}\label{sec:regime}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Daily observations needed to accept a true reduction with probability 80\% at level 5\%. ``Test'' is
+Theorem~\ref{thm:test}, ``any rule'' the smallest $n$ at which the ceiling of Theorem~\ref{thm:ceiling} reaches 80\%,
+and ``signs'' the smallest $n$ from which the power of the count of Theorem~\ref{thm:sign}, which is not monotone in
+$n$, stays at 80\% or more. $r$ is the correlation of the two portfolio returns.}
+\label{tab:days}
+\input{tables/days}
+\end{table}
 
-Suppose a risk system estimates covariance from windows that lie wholly inside a regime $c$, and uses it for
-a position entered in $c$ and held for $h$ periods, whether or not the regime ends.
+\subsection{Heavy tails and changing volatility}
 
-\begin{assumption}\label{ass:regime}
-The regime path is independent of returns. Given the path, returns are independent across periods with mean
-zero. On a day inside a run of $c$ the covariance is $\Sigma_c$; on the first day after a run ends it is
-$\Sigma_c+\gamma uu^\top$ with $\|u\|=1$ and $\gamma\ge0$; on any other day outside $c$ it is $\Sigma_{c'}$.
-\end{assumption}
+\begin{theorem}[A sign count that ignores tails and volatility]\label{thm:sign}
+Let $Y_i=c_iE_i$, $i=1,\dots,n$, where $E_1,\dots,E_n$ are independent with one elliptical law centred at zero with
+shape matrix $\Sigma$, $\Prob\{E_i=0\}=0$, and the $c_i>0$ are otherwise arbitrary: random, dependent over time or
+dependent on the $E_i$. Let $N$ be the number of periods with $|v^\top Y_i|>|w^\top Y_i|$, and let $\rho$ be computed
+from $\Sigma$ by \eqref{eq:rho}. Then $N$ is binomial $(n,\frac12+\arcsin(\rho)/\pi)$. So accepting when $N\ge k$, with
+$k$ the smallest integer such that $\Prob\{\mathrm{Bin}(n,\frac12)\ge k\}\le\delta$, accepts a false claim
+$\ip{B}{\Sigma}\le0$ with probability at most $\delta$.
+\end{theorem}
+\begin{proof}
+$|v^\top Y_i|>|w^\top Y_i|$ exactly when the product $U_iV_i$ is positive, and the factor $c_i^2$ drops out of that
+event. The direction of the pair computed from $E_i$ has the same law as for a centred normal vector with covariance
+$\Sigma$, for which $\Prob\{UV>0\}=\frac12+\arcsin(\rho)/\pi$ \citep{sheppard1899,cambanis1981}.
+\end{proof}
 
-Let $\nu_h$ and $\mu_h$ be the expected numbers of transition days and of later out-of-regime days in the
-holding window, given what is known at entry.
+For small $\rho$ the excess $\Prob\{UV>0\}-\frac12$ is $\rho/\pi$ with a standard deviation of $\frac12$ per period,
+so the count needs about $\pi^2/4\approx2.47$ times the observations of Theorem~\ref{thm:test} on Gaussian data. It
+uses the returns as they are, so a mean that is not small against the period's volatility changes its probability. It
+also needs the common factor $c_i$: asset volatilities that move separately are not covered. The order of
+the variances follows $\Sigma$ when each $c_i$ is independent of $E_i$, and otherwise it can be reversed.
 
-\begin{theorem}[Within-regime and decision covariance]\label{thm:stay}
-Under Assumption~\ref{ass:regime} the variance of the position over $h$ periods is
-\begin{equation}\label{eq:stay}
-q^{\mathrm{dec}}(w)=h\,w^\top\Sigma_cw+\nu_h\,\gamma\,(u^\top w)^2+\mu_h\,w^\top(\Sigma_{c'}-\Sigma_c)w .
-\end{equation}
-The within-regime target is the first term alone. Suppose further that $\gamma$ changes the law of returns on
-transition days only. Then for every estimator $T$ computed only from within-regime windows, at every sample size,
+For independent elliptical returns with finite fourth moments and kurtosis parameter $\kappa_4$ (every return has
+kurtosis $3(1+\kappa_4)$), the paired score has
 \[
-\max_{\gamma\in\{0,\Gamma\}}\E_\gamma|T-q^{\mathrm{dec}}_\gamma(w)|\ \ge\ \tfrac12\,\nu_h\,\Gamma\,(u^\top w)^2 .
+\Var(UV)=\Var U\,\Var V\,\{1+\kappa_4+(1+2\kappa_4)\rho^2\}
 \]
-\end{theorem}
-\begin{proof}
-Condition on the regime path. The $h$ returns are independent with mean zero, so variances add over the three
-kinds of day, and the conditional means contribute nothing to the law of total variance. Taking expectations
-of the day counts, which sum to $h$, gives \eqref{eq:stay}. Within-regime windows contain no transition day,
-the regime path does not depend on $\gamma$, and by the added hypothesis neither does the law of the other days, so
-the law of the within-regime sample is the same for $\gamma=0$ and $\gamma=\Gamma$. The two targets differ by $\nu_h\Gamma(u^\top w)^2$, and
-Theorem~\ref{thm:twopoint} applies with $\TV=0$.
-\end{proof}
+for centred returns. A studentized mean of the paired scores, the form of the test studied by \citet{grambsch1994},
+then needs about $1+\kappa_4$ times the Gaussian count. For Student $t_\nu$ returns $\kappa_4=2/(\nu-4)$, so to first
+order $t(5)$ triples the count, and the sign count then needs fewer days than the studentized mean when $\nu<5.4$. For
+$\nu\le4$ the score has infinite variance and its mean has no $\sqrt n$ normal limit, while Theorem~\ref{thm:sign} is
+unaffected. The test of Theorem~\ref{thm:test} itself loses its level under heavy tails: at $G=0$ its limiting
+probability of accepting is $\Phi\bigl(-z_{1-\delta}/\sqrt{1+\kappa_4}\bigr)$, which is 17\% for $t(5)$ and
+$\delta=0.05$. Fig.~\ref{fig:principle}(c) shows the studentized mean and the sign count for $t(5)$ returns. In the
+simulation with $t(5)$ returns and 427 observations, the studentized mean accepts the true reduction in 54\% of samples
+and the sign count in 46\%, against 80\% for the correlation test on Gaussian data. Up to 1,400 observations the
+studentized mean stays ahead of the sign count, and it reaches 80\% before 1,000, sooner than its first-order count. The
+sign count needs 1,094 here as in Table~\ref{tab:days}, so the first-order ranking is reversed at these sizes. The
+Gaussian test applied to $t(5)$ returns with $G=0$ accepts 11\% to 14\% of the time for $n$ from 100 to 1,400, while the
+other two rules stay between 4\% and 5.4\%.
 
-The second term of \eqref{eq:stay} is nonnegative. The third has no fixed sign. A crisis regime is usually
-followed by a calmer one, so that $w^\top(\Sigma_{c'}-\Sigma_c)w<0$. The within-regime number then \emph{overstates}
-the risk of the position exactly when
-\[
-\nu_h\,\gamma\,(u^\top w)^2<\mu_h\,w^\top(\Sigma_c-\Sigma_{c'})w .
-\]
-In a simulation with $p=4$, $h=21$, $\Sigma_c=I$ and $\Sigma_{c'}=I/4$ the change from over- to understatement lies
-between $\gamma=12$ and $\gamma=25$.
+\subsection{Overlapping windows}
 
-The lower bound is narrow in scope. It binds only estimators that never look at transition days. A
-Markov-switching model fitted to the whole series, or any procedure that integrates over exits, is outside
-it. That conditioning on a state-dependent subsample changes the estimand is well known for correlations
-\citep{boyer1999pitfalls,forbes2002no}. The decomposition is the contribution here, not the observation.
-
-\section{Rules that are sound, and rules that stay sound}\label{sec:auth}
-
-Let $\mathcal C$ be a confidence set for $\Sigma$, and $g\ge0$ a materiality threshold that covers trading
-costs. Call diversification \emph{earned} when
-\begin{equation}\label{eq:rule}
-L(w,v)=\inf_{\Sigma\in\mathcal C}\ip{vv^\top-ww^\top}{\Sigma}>g .
-\end{equation}
-
-\begin{theorem}[The rule is as permissive as soundness allows]\label{thm:front}
-For nonempty compact $\mathcal C$, the improvement of $w$ over $v$ exceeds $g$ for every
-$\Sigma\in\mathcal C$ if and only if \eqref{eq:rule} holds. Every rule that is sound for all
-$\Sigma\in\mathcal C$ accepts a subset of the portfolios accepted by \eqref{eq:rule}.
-\end{theorem}
-\begin{proof}
-Sufficiency is immediate. If \eqref{eq:rule} fails, continuity and compactness give a $\Sigma\in\mathcal C$ at
-which the improvement is at most $g$, so a rule that accepts $w$ is not sound for that $\Sigma$.
-\end{proof}
-
-\begin{theorem}[Optimization and repeated use]\label{thm:uniform}
-If $\Prob\{\Sigma_t\in\mathcal C_t\text{ for every }t\}\ge1-\delta$, then for any candidates $w_t$ and
-benchmarks $v_t$ chosen using the data, the probability that some accepted improvement is false is at most
-$\delta$.
-\end{theorem}
-\begin{proof}
-On the covering event every accepted claim is true by Theorem~\ref{thm:front}, for every value the random
-$w_t,v_t$ may take. False acceptances are contained in its complement.
-\end{proof}
-
-The work is in producing the covering event. An interval that is valid for a fixed $w$ does not provide it.
-If an optimizer screens 100 candidates that all have no gain, and the 100 two-sided 95\% intervals are
-independent, the chance that at least one lower limit is positive is $1-0.975^{100}=0.920$. Sample splitting
-avoids the problem at the cost of data: the candidate is chosen on one part, and the interval is computed on
-the other.
-
-\begin{proposition}[Extra gates]\label{prop:gate}
-Let a sound rule accept on the event $A$, and let $H$ be any additional screen, for instance on rank or
-spectral stability. On the covering event neither the original rule nor the screened rule accepts a false claim, so the screen can only
-reject true improvements.
-\end{proposition}
-\begin{proof}
-$A\cap H\subseteq A$, and Theorem~\ref{thm:front}.
-\end{proof}
-
-A screen therefore needs its own reason: that it detects a violation of the assumptions behind $\mathcal C$,
-or that it is a mandate. This is why the certificate below reports $\psi$ but does not use it to decide.
-
-\section{Overlapping windows}\label{sec:overlap}
-
-Multi-day risk is usually estimated from overlapping sums. The loss of information does not depend on the
-query.
+Multi-day risk is often estimated from overlapping sums. Their number overstates the information in them by a
+factor of about $2h/3$.
 
 \begin{proposition}\label{prop:overlap}
-Let $\varepsilon_t$ be i.i.d.\ $N(0,\Sigma)$, $X_s=\sum_{j=0}^{h-1}\varepsilon_{s+j}$, and
-$Z_s=X_s^\top BX_s$ with $\tr(B\Sigma B\Sigma)>0$. For $0\le\ell\le h$, $\Corr(Z_s,Z_{s+\ell})=(1-\ell/h)^2$, and
-the correlation is zero for $\ell\ge h$. For a long series the variance of the mean of $Z_s$ is that of
-$3h/(2h^2+1)$ times as many independent terms.
+Let $\varepsilon_t$ be independent $N(0,\Sigma)$, $X_s=\sum_{j=0}^{h-1}\varepsilon_{s+j}$ and $Z_s=X_s^\top BX_s$ with
+$\tr(B\Sigma B\Sigma)>0$. For $0\le\ell\le h$, $\Corr(Z_s,Z_{s+\ell})=(1-\ell/h)^2$, and the correlation is zero for
+$\ell\ge h$. So the mean of a long series of $N$ windows is as precise as the mean of about $3hN/(2h^2+1)$ independent
+ones.
 \end{proposition}
 \begin{proof}
-For jointly Gaussian mean-zero vectors,
-\[\Cov(X^\top BX,X'^\top BX')=2\tr\bigl(B\,\Cov(X,X')\,B\,\Cov(X',X)\bigr).\]
-Here
-$\Cov(X_s,X_{s+\ell})=(h-\ell)\Sigma$, which gives $2(h-\ell)^2\tr(B\Sigma B\Sigma)$, and division by the
-value at $\ell=0$ gives the correlation. The variance inflation is
+For jointly Gaussian mean-zero vectors $\Cov(X^\top BX,X'^\top BX')=2\tr\{B\Cov(X,X')B\Cov(X',X)\}$, and
+$\Cov(X_s,X_{s+\ell})=(h-\ell)\Sigma$. The variance of the mean is inflated by
 $1+2\sum_{\ell=1}^{h-1}(1-\ell/h)^2=(2h^2+1)/(3h)$.
 \end{proof}
 
-At a 21-day horizon about 7\% of the overlapping windows count. This is a property of the overlapping
-estimator, not of the problem: for independent returns, estimating the daily covariance and multiplying by
-$h$ uses every observation.
+At a 21-day horizon about 7\% of the windows count. For independent returns, estimating the daily covariance and
+multiplying by the horizon uses every observation.
 
-\section{The certificate}\label{sec:cert}
-
-Split the sample into a fitting part and an evaluation part. Choose $w$ on the first. (The two parts are independent
-for independent returns and only approximately so under serial dependence.) On the second, subtract
-the sample mean from the returns and form the paired scores
-\[
-s_i=(v^\top \tilde Y_i)^2-(w^\top \tilde Y_i)^2,\qquad \tilde Y_i=Y_i-\bar Y .
-\]
-Their mean is the difference of the two sample variances and estimates the reduction $\ip{B}{\Sigma}$. The
-lower bound comes from a studentized circular-block bootstrap. The block length is four times the estimated
-integrated autocorrelation time of the scores \citep[initial positive sequence,][]{geyer1992practical}, at least two
-and at most one eighth of the sample. The certificate accepts
-when the bound exceeds a declared threshold, and otherwise the benchmark is held.
-
-Two published intervals are re-implemented for the same scores. H-CLUB \citep{fan2015risks} applied to a
-paired query with the sample covariance has the same point estimate; only the standard error differs. Robust
-H-CLUB \citep{fan2016robust} uses rank and quantile estimates of the covariance. The re-implementation uses
-Spearman's rather than Kendall's correlation and scales by the median absolute deviation with the Gaussian constant,
-which under heavy tails estimates a multiple of the variance; the tuned threshold absorbs a common factor. Neither
-method was checked against the authors' code, so results against them should be read as indicative.
-
-Decisions are scored with a declared loss. Let $\pi_0$ be the prior probability that a candidate brings no
-gain, and $\kappa$ the cost of accepting such a candidate relative to the cost of rejecting a real gain. The
-expected cost per decision is $\pi_0\kappa\,\mathrm{FPR}+(1-\pi_0)(1-\mathrm{TPR})$. Each rule's threshold is tuned on separate
-calibration data, so the naive rule, which accepts when the point estimate clears a threshold, gets the same
-chance as the others.
-
-\section{Results}\label{sec:results}
-
-All data are simulated and all population covariances are known exactly.
+\section{The data that chose the portfolio}\label{sec:select}
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/selection.pdf}
-\caption{What choosing on the same data does to an interval, simulated with $n=80$ and independent standard normal assets, so that every true variance is one.
-(a) The first of the replications: the 40 ordinary 95\% intervals, ordered by the estimate; intervals that miss the truth are in red, and the asset an optimizer
-would pick is the thick one at the left. (b) Over 20{,}000 replications, the estimate for an asset fixed in advance and for the lowest of 40. (c) Coverage of the
-interval of the lowest of the first $m$ assets, against $m$, on the same draws.}
+\caption{What choosing on the same data does to an interval, with 40 independent standard normal assets and 80
+observations, so that every true variance is one. (a) One simulated sample: the 40 normal 95\% intervals, ordered by
+the estimate. Intervals that miss are in orange, and the asset an optimizer would pick is the thick one at the left.
+(b) Over 20,000 samples, the estimate for an asset fixed in advance and for the lowest of 40. (c) Coverage of the
+interval of the lowest of the first $m$ assets against $m$: the exact chi-square interval (dashed) and the normal
+interval (solid), both from Proposition~\ref{prop:selection}; dots are the 20,000 samples.}
 \label{fig:selection}
 \end{figure*}
 
-\paragraph{Selection.} With $n=80$ and $p=40$ independent assets, take the asset with the smallest sample
-variance and attach the ordinary 95\% interval computed from the same data. It covers the truth in 6.7\% of
-20{,}000 replications. For an asset fixed in advance the same interval covers in 91.7\%, so the loss comes
-from the selection. Fig.~\ref{fig:selection} shows the mechanism, and how coverage falls as the number of assets to choose from grows.
+Take 40 assets that all have variance one, observe 80 returns, and pick the asset that looks safest.
 
-\paragraph{Coverage without selection.} Fig.~\ref{fig:summary}(a) gives the coverage of the paired interval for a
-fixed query at $n=400$. The bootstrap covers 93.7\% for independent Gaussian data, 89.0\% for autoregressive data with $\phi=0.90$, 86.0\% for Student-$t$ data with
-three degrees of freedom and 79.7\% for GARCH. A kernel standard error gives 93.7\%, 76.0\%, 82.3\% and 79.0\%.
-For the Student-$t$ case
-the score has infinite variance, so no interval based on a central limit theorem is valid there at any block
-length.
+\begin{proposition}[Coverage after choosing the lowest]\label{prop:selection}
+Let $p$ assets have Gaussian returns with a common variance $\sigma^2$, independent across assets and across time,
+observed $n\ge2$ times, and pick the
+asset with the smallest sample variance $V$ (divisor $n$).
+\begin{enumerate}[label=(\alph*),nosep]
+\item The interval $[nV/\chi^2_{n-1,0.975},\,nV/\chi^2_{n-1,0.025}]$, exact for an asset fixed in advance, covers
+$\sigma^2$ for the picked asset with probability $0.975^p-0.025^p$, whatever $n$ is.
+\item The normal interval $V\pm z\,\mathrm{se}$, with $z=1.96$ and se the standard error of the mean of the squared
+centred returns, covers it with probability $\E\{S(n/(1+zK))^p-S(n/(1-zK)_+)^p\}$, where $S$ is the survival function
+of $\chi^2_{n-1}$, $S(\infty)=0$, and $K=\mathrm{se}/V$ for one asset.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The $nV_j/\sigma^2$ are independent $\chi^2_{n-1}$ variables. (a) The interval covers when the smallest of them lies
+between the $0.025$ and $0.975$ quantiles of that law; the smallest is at least the lower one with probability
+$0.975^p$ and above the upper one with probability $0.025^p$. (b) $K$ depends on the direction of the centred return
+vector and not on its length, and for Gaussian returns the two are independent. So $K$ of the picked asset has the law
+of $K$ of any asset and is independent of all the $V_j$.
+\end{proof}
 
-\paragraph{Decisions.} Table~\ref{tab:cost} gives expected cost at $\pi_0=0.5$ and $\kappa=20$. Every rule sees
-the same data, and differences are paired. The certificate beats the naive rule clearly in the persistent,
-heavy-tailed and mixed cells, but so do the published intervals. Its own contribution is the difference from
-H-CLUB, which is significant only in the persistent and mixed cells. Robust H-CLUB is better on average when
-tails are heavy, though not significantly, and much worse when they are not.
+With $n=80$ the normal interval covers 91.8\% of the time for an asset fixed in advance and 6.9\% for the lowest of 40.
+The exact interval would cover 36.3\% after the same choice. So most of the loss is the choice, and the normal
+approximation makes it much worse, because the interval of a low estimate is short. Fig.~\ref{fig:selection} shows
+both. The value of $K$ is averaged numerically.
 
-\begin{table}[t]\centering\small\setlength{\tabcolsep}{2.2pt}
-\caption{Expected cost per decision ($\pi_0=0.5$, $\kappa=20$; lower is better) and paired differences,
-certificate minus alternative, with $t$ statistics. Two pools of simulated markets and ten splits per row. ``Robust'' is Robust H-CLUB.}
+So the counts of Table~\ref{tab:days} are counts of data that did not choose the candidate. The other route is a
+confidence set that covers all candidates at once.
+
+\begin{proposition}[Rules that stay sound]\label{prop:sound}
+Let $\mathcal C$ be a nonempty compact set of covariance matrices and $\tau\ge0$ a materiality threshold. (a) The
+reduction exceeds $\tau$ for every $\Sigma\in\mathcal C$ exactly when
+$L=\min_{\Sigma\in\mathcal C}\ip{B}{\Sigma}>\tau$, so a rule that is sound on $\mathcal C$ accepts nothing that
+$L>\tau$ rejects. (b) If sets $\mathcal C_t$ contain the true $\Sigma_t$ for every $t$ with probability at least
+$1-\delta$, then for candidates and benchmarks chosen from the data in any way, the probability that some accepted
+claim is false is at most $\delta$.
+\end{proposition}
+\begin{proof}
+(a) is compactness. (b) On the covering event every claim with $L>\tau$ is true, whatever values $w_t$ and $v_t$ take.
+\end{proof}
+
+An interval that is valid for one fixed portfolio does not give such a set: if 100 candidates had no gain and their
+95\% intervals were independent, the chance that some lower limit is positive would be 0.920. Further screens, on the
+rank or spectrum of $\Sigma$ for instance, can on the covering event only reject true claims, so they need a reason of
+their own.
+
+\section{When the data do not determine the claim}\label{sec:ident}
+
+Let $\mathcal I$ be the set of covariance matrices consistent with the law of everything observed, and let
+$\mathcal N=\operatorname{span}\{\Sigma_1-\Sigma_0:\Sigma_0,\Sigma_1\in\mathcal I\}$.
+
+\begin{proposition}[Identified claims]\label{prop:ident}
+$\ip{H}{\Sigma}$ takes one value on $\mathcal I$ if and only if $H\perp\mathcal N$. If its values on $\mathcal I$ have
+infimum $a$ and supremum $b$, finite, every reported number has worst-case error at least $(b-a)/2$, attained by the
+midpoint.
+\end{proposition}
+\begin{proof}
+It is constant on $\mathcal I$ exactly when $\ip{H}{\Sigma_1-\Sigma_0}=0$ for every pair. A report $z$ has worst-case
+error $\max(|z-a|,|z-b|)\ge(b-a)/2$, with equality at the midpoint.
+\end{proof}
+
+\begin{theorem}[Only one block is known]\label{thm:block}
+Let $P$ be an orthogonal projector and $Q=I-P$, and suppose the data determine $S=P\Sigma P$ and nothing else, so that
+$\mathcal I=\{\Sigma\succeq0:P\Sigma P=S\}$. The variance of $w$ is identified if $Qw=0$ and unbounded above on
+$\mathcal I$ otherwise. If $S$ is positive definite on the range of $P$, the reduction $\ip{B}{\Sigma}$ is identified
+exactly when $w=\pm v$ or $Qv=Qw=0$, and it is unbounded on $\mathcal I$ otherwise.
+\end{theorem}
+\begin{proof}
+If $Qw=0$ then $w^\top\Sigma w=w^\top Sw$. Otherwise let $q=Qw/\|Qw\|$; the matrices $S+\lambda qq^\top$ lie in
+$\mathcal I$ and $w^\top(S+\lambda qq^\top)w=w^\top Sw+\lambda\|Qw\|^2$. For the reduction, positive definiteness of $S$
+allows every small symmetric change $M$ with $PMP=0$ around a point of $\mathcal I$, so by
+Proposition~\ref{prop:ident} identification requires $B=PBP$, that is $(Qv)v^\top=(Qw)w^\top$. For independent $v,w$
+this forces $Qv=Qw=0$; for dependent ones it gives $w=\pm v$ or $Qv=Qw=0$. If $B\ne PBP$, write $\Sigma$ in blocks on
+the ranges of $P$ and $Q$, with cross block $C$ and lower block $D\succeq C^\top S^{-1}C$. If $QBQ\ne0$, take $C=0$ and
+let $D$ grow along an eigenvector of $QBQ$ with a nonzero eigenvalue. If $QBQ=0$, take $C=xPBQ$ and
+$D=C^\top S^{-1}C$; the reduction is then linear in $x$ with a nonzero slope.
+\end{proof}
+
+So pairing gives no help with identification: two portfolios with the same loading on the unknown block still have an
+unidentified difference, through the covariances between that loading and the known block. More days of the same data
+do not change $\mathcal I$. A restriction on the unknown block does, such as a factor model, and so does data of another
+kind, such as the portfolio's own return series.
+
+\section{Holding a position through the end of a regime}\label{sec:regime}
+
+Suppose covariance is estimated from windows that lie wholly inside a regime $c$, and used for a position entered in
+$c$ and held for $h$ periods, whether or not the regime ends.
+
+\begin{assumption}\label{ass:regime}
+The regime path does not react to past returns. Given the path, returns are independent with mean zero. On a day of a run of
+$c$ the covariance is $\Sigma_c$; on the first day after a run it is $\Sigma_c+\gamma uu^\top$ with $\|u\|=1$ and
+$\gamma\ge0$; on every other day outside $c$ it is $\Sigma_{c'}$.
+\end{assumption}
+
+Let $\nu_h$ and $\mu_h$ be the expected numbers of days of the second and third kind in the holding period, given what
+is known at entry.
+
+\begin{theorem}[Within-regime and holding-period variance]\label{thm:regime}
+Under Assumption~\ref{ass:regime} the variance of the position over $h$ periods is
+\begin{equation}\label{eq:regime}
+q_\gamma=h\,w^\top\Sigma_cw+\nu_h\,\gamma\,(u^\top w)^2+\mu_h\,w^\top(\Sigma_{c'}-\Sigma_c)w .
+\end{equation}
+Suppose $\gamma$ changes the law of returns on the days of the second kind only. Then every estimator $T$ computed from
+within-regime windows, at every sample size, has
+$\max_{\gamma\in\{0,\Gamma\}}\E_\gamma|T-q_\gamma|\ge\frac12\nu_h\Gamma(u^\top w)^2$.
+\end{theorem}
+\begin{proof}
+Given the path the returns are independent with mean zero, so their variances add; taking expectations of the day
+counts, which sum to $h$, gives \eqref{eq:regime}. Within-regime windows contain no day of the second kind, so their law
+is the same for $\gamma=0$ and $\gamma=\Gamma$. Since $|T-q_0|+|T-q_\Gamma|\ge q_\Gamma-q_0$, the two expected errors
+add to at least $\nu_h\Gamma(u^\top w)^2$.
+\end{proof}
+
+The third term of \eqref{eq:regime} has no fixed sign; it is negative when the days outside the regime are calmer, as
+they may be after a crisis. The
+within-regime number $h\,w^\top\Sigma_cw$ overstates the risk of the position exactly when
+$\nu_h\gamma(u^\top w)^2<\mu_hw^\top(\Sigma_c-\Sigma_{c'})w$. As an example, let a run end on any day with probability
+$1/60$, the next day carry the shock, and the regime resume with probability $1/8$ after each later day outside it. With
+$h=21$, four
+assets, equal weights, $u$ the first asset, $\Sigma_c=I$ and $\Sigma_{c'}=I/4$, the sign changes at
+$\gamma=3\mu_h/\nu_h=$ 15.6: a smaller shock leaves the within-regime number too high, a larger one too low.
+
+The lower bound binds only estimators that never look at the days outside the regime. A Markov-switching model fitted
+to the whole series is not among them. That conditioning on a state changes what is estimated is well known for
+correlations \citep{boyer1999pitfalls,forbes2002no}; the decomposition is what is added here.
+
+\section{Rules for an optimizer's candidate, in simulation}\label{sec:sim}
+
+All data are simulated and every population covariance is known.
+
+\paragraph{The candidate.} There are six assets with all pairwise correlations 0.4. In every other market one asset has
+volatility 1 and five have 0.55; in the others all have volatility 1. A long-only minimum-variance portfolio is fitted
+to 50 observations (covariance shrunk 30\% to its diagonal, negative weights cut off), the benchmark holds equal
+weights, and the next 400 observations are the evaluation sample. A candidate has a gain when its true reduction exceeds
+1.49\% of the benchmark variance. Returns are i.i.d.\ Gaussian, persistent (each asset an AR(1) process with
+coefficient 0.9), Student $t$ with 3 degrees of freedom, both, GARCH(0.08, 0.90) with one variance shared by all
+assets, or a mixture of the first three kinds and GARCH. Each of the six cells has 20 independent pools of 420 markets.
+
+\paragraph{The rules.} The \emph{certificate} is the lower end of a 95\% studentized circular-block bootstrap interval
+for the mean of the paired scores $s_i=(v^\top\tilde Y_i)^2-(w^\top\tilde Y_i)^2$, $\tilde Y_i=Y_i-\bar Y$, with blocks of
+four times the integrated autocorrelation time of the scores \citep{geyer1992practical}, between 2 and $n/8$.
+\emph{H-CLUB} \citep{fan2015risks} has the same point estimate with a kernel standard error. \emph{Robust H-CLUB}
+\citep{fan2016robust} uses rank and quantile estimates of the covariance; the re-implementation uses Spearman's in place
+of Kendall's correlation and was not checked against the authors' code, so results against it are indicative. The
+\emph{naive} rule uses the point estimate. Two further rules, added after these four had been compared, use the statistic
+of Theorem~\ref{thm:test} and the share of days in Theorem~\ref{thm:sign}, both computed after removing the sample mean.
+A rule accepts when its statistic exceeds a threshold. A false claim costs $\kappa$ times a missed gain, a share
+$\pi_0$ of candidates brings no gain, and the expected cost per decision is
+$\pi_0\kappa\,\mathrm{FPR}+(1-\pi_0)(1-\mathrm{TPR})$. Each rule's threshold is chosen, using the true gains that only a simulation provides, among 45 quantiles of its statistic,
+or set to reject everything, on a random half of each pool and scored on the other half (10 random halves), so the naive
+rule gets the same chance as the others.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/simulations.pdf}
+\caption{Simulated rules. (a) Coverage of nominal 95\% intervals for one portfolio pair fixed in advance (first asset
+against equal weights), $n=400$, 2,000 samples, with a kernel standard error and with the block bootstrap.
+(b, c) Expected cost of the certificate minus that of the naive rule and of the two published intervals, at
+$\pi_0=0.5$ and $\kappa=20$, with 95\% intervals from resampling markets. Left of zero (shaded) the certificate is
+cheaper.}
+\label{fig:simulations}
+\end{figure*}
+
+\paragraph{Coverage without selection.} For one pair fixed in advance, with 400 observations and 2,000 samples, the
+bootstrap interval covers the true reduction 94\% of the time with i.i.d.\ Gaussian returns, 88\% with persistent
+returns, 83\% with $t(3)$ returns and 80\% under GARCH; the kernel interval covers 94\%, 75\%, 81\% and 79\%
+(Fig.~\ref{fig:simulations}(a)). Only in the first case are they close to the nominal 95\%.
+
+\paragraph{Decisions.} Rejecting every candidate costs $1-\pi_0=0.5$, so a rule that costs more is worse than doing
+nothing. Table~\ref{tab:cost} gives the expected costs and Fig.~\ref{fig:simulations}(b,c) the differences. With
+i.i.d.\ Gaussian returns and under GARCH the certificate and the naive rule cost 0.02 to 0.03 and are not
+distinguishable. With persistent returns, with $t(3)$ returns and in the mixture the certificate is cheaper, by 0.09,
+0.31 and 0.41 per decision, and the naive rule is then worse than doing nothing; with persistent returns the
+certificate, at 0.47, is barely better than doing nothing. With returns that are both persistent and heavy-tailed no
+rule beats rejecting everything. Much of what the certificate achieves is shared with the published intervals: H-CLUB
+differs from it beyond sampling error only in the mixture, and robust H-CLUB is cheaper with $t(3)$ returns and dearer
+with Gaussian, persistent and GARCH returns. Of the two later rules, the sign count is the cheapest of all with
+independent $t(3)$ returns and dearer than the certificate with Gaussian, persistent, GARCH and mixed returns. The
+correlation statistic is nowhere distinguishably better than the certificate.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2.6pt}
+\caption{Expected cost per decision at $\pi_0=0.5$, $\kappa=20$ (lower is better; rejecting everything costs 0.5),
+8,400 markets per cell. $^\ast$Added after the other rules had been compared.}
 \label{tab:cost}
 \input{tables/cost}
 \end{table}
 
-\paragraph{Why it helps.} A two-by-two design separates persistence from tail weight
-(Table~\ref{tab:two}). Both raise the advantage over the naive rule, tail weight more, and together they
-add up to more than the sum of the parts. Under GARCH the paired scores are almost uncorrelated, because both
-portfolios are hit by the same volatility and the common part cancels. The large effective-sample loss that
-GARCH causes for a single variance does not carry over to the comparison of two.
+\paragraph{Persistence and tails.} Table~\ref{tab:two} separates persistence from tail weight. At $\pi_0=0.5$ and
+$\kappa=20$ each alone gives the certificate an advantage over the naive rule and together they give none: the interaction is
+$-0.42$, with interval $[-0.53,-0.39]$.
 
 \begin{table}[t]\centering\small
-\caption{Persistence and tail weight. Expected cost of the certificate and of the naive rule.}\label{tab:two}
+\caption{Persistence and tail weight: expected cost of the certificate and of the naive rule, and the difference with a
+95\% percentile interval from resampling markets, thresholds chosen again in each resample.}\label{tab:two}
 \input{tables/two_by_two}
 \end{table}
 
-\paragraph{When not to use it.} The gain depends on the declared loss (Fig.~\ref{fig:boundary}). In the calibration experiment the
-naive rule is better for $\kappa\le5$ at every prior up to 0.7, by as much as 41\%, and the certificate is ahead only from about $\kappa=20$
-at even odds, by 2.3\% at most in that pool. Measured in variance alone, accepting a worthless candidate costs
-about 4\% of what rejecting a good one costs, because the accepted portfolio is nearly as good as the
-benchmark. A large $\kappa$ therefore has to come from the institution: a mandate, leverage granted against
-the claim, or a regulatory consequence. Without one, the point estimate and a disclosed threshold are the
-better rule.
+\begin{table*}[t]\centering\small
+\caption{Expected cost of the naive rule minus that of the certificate, by the share $\pi_0$ of candidates without a gain
+and the cost $\kappa$ of a false claim. The setting fixed in advance is $\pi_0=0.5$, $\kappa=20$. Positive entries favour
+the certificate. $^\ast$The 95\% interval from resampling markets excludes zero.}\label{tab:sens}
+\input{tables/sensitivity}
+\end{table*}
+
+\paragraph{Other costs and shares.} The plan of the first tests also asked for $\pi_0=0.3$ and $0.7$ and for $\kappa=5$ and
+$100$. Table~\ref{tab:sens} gives the nine combinations of $\pi_0\in\{0.3,0.5,0.7\}$ with $\kappa\in\{5,20,100\}$. With
+i.i.d.\ Gaussian returns and under GARCH the two rules are not distinguishable in any. With $t(3)$ returns and in the mixture the certificate is cheaper
+beyond sampling error in eight of the nine, and with persistent returns in six. With returns that are both persistent and
+heavy-tailed it depends on the setting: the certificate is cheaper in four (at $\kappa=5$, and at $\pi_0=0.3$ with
+$\kappa=20$) and the naive rule in three (at $\pi_0=0.7$ with $\kappa=20$, and at $\pi_0\ge0.5$ with $\kappa=100$). The
+estimated interaction between persistence and tail weight is negative in all nine. At $\pi_0=0.7$ and $\kappa=100$ both
+rules cost more than rejecting everything in the persistent, heavy-tailed, combined and mixed cells, because a threshold
+with almost no false acceptance on one half of the markets has more on the other half.
+
+\paragraph{When the certificate costs more than it saves.} A second experiment uses 30 assets, short samples and
+i.i.d.\ Gaussian returns: 4,000 markets with a common factor that is absent or of random strength, 35, 50 or 80
+observations to fit the candidate and 60, 120 or 250 to evaluate it, and any positive reduction counts as a gain.
+Thresholds are chosen on random halves (200 splits). Fig.~\ref{fig:boundary} shows the result for 20 settings of $\pi_0$ and
+$\kappa$. In eight settings the naive rule is cheaper than the certificate beyond sampling error, each with
+$\pi_0\le0.5$ and $\kappa\le20$, or with $\kappa=1$. In none is the certificate cheaper beyond sampling error. At
+$\pi_0=0.5$ and $\kappa=20$ it costs 1\% more, which is not distinguishable from zero. Its estimated savings appear only
+where false claims are common or dear, up to 20\% at $\pi_0=0.9$ and $\kappa=100$, and the data do not confirm them.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\columnwidth]{figs/boundary.pdf}
-\caption{Where the certificate pays. Expected cost saved relative to the naive rule in the calibration experiment, by the cost of a false claim and by the
-share of candidates that bring no gain. Positive values (blue): the certificate is cheaper. Negative values (red): it costs more.}
+\caption{The second experiment: expected cost saved by the certificate relative to the naive rule, in per cent of the
+naive rule's cost, by the cost of a false claim and the share of candidates with no gain. Blue: the certificate is
+cheaper; orange: dearer. Grey italics: the 95\% interval of the difference contains zero.}
 \label{fig:boundary}
 \end{figure}
 
-\section{Limits, and claims this paper does not make}\label{sec:limits}
+\section{Limits}\label{sec:limits}
 
-\begin{itemize}[nosep]
-\item There is no market evidence here. An empirical protocol exists in the repository in draft and has not
-been run.
-\item The certificate has no finite-sample guarantee under dependence, and Fig.~\ref{fig:summary}(a) shows that it
-under-covers. Theorem~\ref{thm:uniform} applies to sets that cover, and the bootstrap bound is only an
-approximation to one.
-\item The interval idea is not new, and most of the gain over a naive rule belongs to it.
-\item An early form of this project limited portfolios to a number of principal components set by the sample
-size. That rule is false in general, for the reasons given after Corollary~\ref{cor:block}.
-\item Within-regime covariance does not always understate risk. Equation~\eqref{eq:stay} has a term of either
-sign.
-\item Splitting costs data. A set that covers uniformly over the optimizer's choices would avoid it, and I do
-not have a useful one.
+\begin{itemize}
+\item There is no market evidence here; every return is simulated.
+\item Theorems~\ref{thm:test} and~\ref{thm:ceiling} assume independent Gaussian periods. Theorem~\ref{thm:sign} needs
+elliptical returns centred at zero, with volatilities that change only through a factor common to all assets and, for a claim
+about variances, independent of the day's shock.
+Persistent returns are covered by none of the three.
+\item The certificate has no finite-sample guarantee, and Fig.~\ref{fig:simulations}(a) shows that it under-covers.
+Proposition~\ref{prop:sound}(b) applies to sets that cover, and a bootstrap bound only approximates one.
+\item The interval idea is not new, and in most of these cells H-CLUB does about as well.
+\item Testing on separate data costs data. A set that covers all candidates at once would avoid this, and I do not have a
+useful one.
+\item Four criteria were fixed before the certificate was built, and three failed. False acceptance stayed at or below
+1\% in the dependent and heavy-tailed cells (met, worst 0.9\%). Detection was to exceed 61\% (failed, 13\% with
+persistent returns). Expected cost was to be more than 2.3\% below the naive rule's with both rules at one threshold
+(failed, 45\% above under GARCH). Coverage was to reach 90\% (failed, 80\% under GARCH). The plan and the outcomes are
+kept with the code. The values $\pi_0=0.5$ and $\kappa=20$ and the 1.49\% threshold were also fixed there, before the
+comparisons above; $\kappa=20$ was taken as the smallest cost ratio at which an earlier calibration had not found the
+certificate dearer than the naive rule.
 \end{itemize}
 
 \section*{Data and code}
-Code, tests, saved results and the scripts that produce each table and figure are at
-\href{https://github.com/tanish88f/portfolio-risk-certificates}{github.com/tanish88f/portfolio-risk-certificates} and archived at
-\href{https://doi.org/10.6084/m9.figshare.35468977}{doi.org/10.6084/m9.figshare.35468977}.
+Code, saved simulation results, the plan of the first tests with its outcomes, and one command
+(\texttt{python reproduce.py}) that rebuilds the tables and figures and checks the numbers quoted here are at
+\href{https://github.com/tanish88f/portfolio-risk-certificates}{github.com/tanish88f/portfolio-risk-certificates}. The DOI
+\href{https://doi.org/10.6084/m9.figshare.35468977}{10.6084/m9.figshare.35468977} is reserved for the archived copy.
+The folder \texttt{lean/} has Lean~4 with Mathlib proofs of the algebra behind these statements:
+the identity and the variance formula of Section~\ref{sec:claim}, the matrix tilt and the Neyman--Pearson inequality of
+Theorem~\ref{thm:ceiling}, the event of Theorem~\ref{thm:sign}, the coverage identity of
+Proposition~\ref{prop:selection}(a), the identification condition of Theorem~\ref{thm:block}, the two-point bound of
+Theorem~\ref{thm:regime} and the sum in Proposition~\ref{prop:overlap}. Distribution theory (the $t$ and $\chi^2$ laws
+and Sheppard's formula) is not formalized.
 
 \section*{Use of AI tools}
 The author used AI tools under their direction in conducting the research and preparing this manuscript. The author
 takes responsibility for the work and its conclusions.
 
+\renewcommand{\bibpreamble}{\balance}
 \bibliographystyle{plainnat}
 \bibliography{refs}
 \end{document}

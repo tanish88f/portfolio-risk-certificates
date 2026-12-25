@@ -1,4 +1,4 @@
-\begin{thebibliography}{11}
+\begin{thebibliography}{20}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -13,12 +13,25 @@ Isaiah Andrews, Toru Kitagawa, and Adam McCloskey.
   305--358, 2024.
 \newblock \doi{10.1093/qje/qjad043}.
 
+\bibitem[Bailey and {L{\'o}pez de Prado}(2012)]{bailey2012}
+David~H. Bailey and Marcos {L{\'o}pez de Prado}.
+\newblock The {S}harpe ratio efficient frontier.
+\newblock \emph{Journal of Risk}, 15\penalty0 (2):\penalty0 3--44, 2012.
+\newblock \doi{10.21314/JOR.2012.255}.
+
 \bibitem[Boyer et~al.(1999)Boyer, Gibson, and Loretan]{boyer1999pitfalls}
 Brian~H. Boyer, Michael~S. Gibson, and Mico Loretan.
 \newblock Pitfalls in tests for changes in correlations.
 \newblock \emph{International Finance Discussion Paper 597, Board of Governors
   of the Federal Reserve System}, 1999.
 \newblock First version 1997.
+
+\bibitem[Cambanis et~al.(1981)Cambanis, Huang, and Simons]{cambanis1981}
+Stamatis Cambanis, Steel Huang, and Gordon Simons.
+\newblock On the theory of elliptically contoured distributions.
+\newblock \emph{Journal of Multivariate Analysis}, 11\penalty0 (3):\penalty0
+  368--385, 1981.
+\newblock \doi{10.1016/0047-259X(81)90082-8}.
 
 \bibitem[Fan et~al.(2015)Fan, Liao, and Shi]{fan2015risks}
 Jianqing Fan, Yuan Liao, and Xiaofeng Shi.
@@ -54,6 +67,12 @@ Donald Goldfarb and Garud Iyengar.
   1--38, 2003.
 \newblock \doi{10.1287/moor.28.1.1.14260}.
 
+\bibitem[Grambsch(1994)]{grambsch1994}
+Patricia~M. Grambsch.
+\newblock Simple robust tests for scale differences in paired data.
+\newblock \emph{Biometrika}, 81\penalty0 (2):\penalty0 359--372, 1994.
+\newblock \doi{10.1093/biomet/81.2.359}.
+
 \bibitem[Ledoit and Wolf(2008)]{ledoit2008robust}
 Olivier Ledoit and Michael Wolf.
 \newblock Robust performance hypothesis testing with the {S}harpe ratio.
@@ -66,6 +85,40 @@ Olivier Ledoit and Michael Wolf.
 \newblock Robust performances hypothesis testing with the variance.
 \newblock \emph{Wilmott}, \penalty0 (55):\penalty0 86--89, 2011.
 \newblock \doi{10.1002/wilm.10036}.
+
+\bibitem[Lehmann and Romano(2022)]{lehmann2022testing}
+E.~L. Lehmann and Joseph~P. Romano.
+\newblock \emph{Testing Statistical Hypotheses}.
+\newblock Springer, 4th edition, 2022.
+\newblock \doi{10.1007/978-3-030-70578-7}.
+
+\bibitem[McCulloch(1987)]{mcculloch1987}
+Charles~E. McCulloch.
+\newblock Tests for equality of variances with paired data.
+\newblock \emph{Communications in Statistics - Theory and Methods}, 16\penalty0
+  (5):\penalty0 1377--1391, 1987.
+\newblock \doi{10.1080/03610928708829445}.
+
+\bibitem[Morgan(1939)]{morgan1939}
+W.~A. Morgan.
+\newblock A test for the significance of the difference between the two
+  variances in a sample from a normal bivariate population.
+\newblock \emph{Biometrika}, 31\penalty0 (1/2):\penalty0 13--19, 1939.
+\newblock \doi{10.1093/biomet/31.1-2.13}.
+
+\bibitem[Pitman(1939)]{pitman1939}
+E.~J.~G. Pitman.
+\newblock A note on normal correlation.
+\newblock \emph{Biometrika}, 31\penalty0 (1/2):\penalty0 9--12, 1939.
+\newblock \doi{10.1093/biomet/31.1-2.9}.
+
+\bibitem[Sheppard(1899)]{sheppard1899}
+William~Fleetwood Sheppard.
+\newblock On the application of the theory of error to cases of normal
+  distribution and normal correlation.
+\newblock \emph{Philosophical Transactions of the Royal Society of London.
+  Series A}, 192:\penalty0 101--167, 1899.
+\newblock \doi{10.1098/rsta.1899.0003}.
 
 \bibitem[Smith and Winkler(2006)]{smith2006optimizer}
 James~E. Smith and Robert~L. Winkler.
@@ -81,5 +134,11 @@ Philip Thomas, Georgios Theocharous, and Mohammad Ghavamzadeh.
 \newblock In \emph{Proceedings of the 32nd International Conference on Machine
   Learning}, volume~37 of \emph{Proceedings of Machine Learning Research},
   pages 2380--2388, 2015.
+
+\bibitem[van~der Vaart(1998)]{vandervaart1998}
+A.~W. van~der Vaart.
+\newblock \emph{Asymptotic Statistics}.
+\newblock Cambridge University Press, 1998.
+\newblock \doi{10.1017/CBO9780511802256}.
 
 \end{thebibliography}
